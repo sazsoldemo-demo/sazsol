@@ -447,7 +447,7 @@ $('loginBtn').onclick=async()=>{
   const er=$('loginErr');er.textContent='';
   const branch=+$('lBranch').value,id=$('uname').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('pw').value;
   if(!id||!pw)return er.textContent='Enter the login ID and password.';
-  const{data,error}=await db.auth.signInWithPassword({email:id+'@dwcard.invalid',password:pw});
+  const{data,error}=await db.auth.signInWithPassword({email:id.includes('@')?id:id+'@dwcard.invalid',password:pw});
   if(error)return er.textContent='Login ID or password is wrong.';
   LOGIN_BRANCH=branch;
   start(data.user);
