@@ -36,7 +36,7 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 
 <section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
   <h1>Branch Sales — Login</h1><br>
-  <label>Branch</label><select id="lBranch" style="width:100%;padding:9px;margin-bottom:12px"></select><label>Login ID</label><input id="uname" autocapitalize="off" autocorrect="off" placeholder="03001234567"><br><br>
+  <label>Branch</label><select id="lBranch" style="width:100%;padding:9px;margin-bottom:12px"></select><label>Login ID</label><input id="uname" autocapitalize="off" autocorrect="off" placeholder="e.g. demo"><br><br>
   <label>Password</label><input id="pw" type="password"><br><br>
   <button id="loginBtn">Login</button> <span id="loginErr" class="er"></span>
 </section>
@@ -279,7 +279,14 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
   </div>
   <button class="g" id="acGen">Generate password</button> <button id="acSave">Create login</button> <span id="acMsg"></span>
  </div>
- <div class="card"><h2>Logins</h2><div class="wrap" id="acList"></div></div>
+ <div class="card"><h2>Branches</h2>
+ <div class="grid"><div><label>Branch name</label><input id="brName" placeholder="e.g. Gulberg"></div>
+ <div><label>Short code (optional)</label><input id="brCode" placeholder="e.g. GB"></div>
+ <div style="align-self:end"><button id="brAdd">Add branch</button></div></div>
+ <span id="brMsg"></span>
+ <div class="wrap" id="brList" style="margin-top:10px"></div>
+</div>
+<div class="card"><h2>Logins</h2><div class="wrap" id="acList"></div></div>
 </div>
 <div id="inventory" hidden>
     <div class="bar" style="justify-content:flex-start">
@@ -2103,7 +2110,7 @@ window.acPassword=async mobile=>{
   const pw=p||acGenPw();
   try{await acApi({action:'set_password',login_id:mobile,password:pw});alert('New password for '+mobile+': '+pw)}catch(e){alert(e.message)}
 };
-$('tabA').onclick=()=>{tab('A');loadAccountOptions();loadAccounts()};
+$('tabA').onclick=()=>{tab('A');loadAccountOptions();loadAccounts();loadBranchAdmin()};
 
 // ---- Lens powers (single vision): per-item ranges and steps, bulk or single creation ----
 const lnCents=v=>Math.round(parseFloat(v)*100);
@@ -2716,4 +2723,29 @@ async function loadLoginBranches(){
   $('lBranch').innerHTML='<option value="">— choose branch —</option>'+(data||[]).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
 }
 loadLoginBranches();
+
+// ---- Branches (admin): add and enable or disable branches inside the app ----
+async function loadBranchAdmin(){
+  const{data,error}=await db.from('branches').select('id,name,code,is_active').order('name');
+  if(error)return $('brMsg').textContent=error.message;
+  $('brList').innerHTML='<table class="t"><thead><tr><th>Name</th><th>Code</th><th>Status</th><th></th></tr></thead><tbody>'+
+    (data||[]).map(b=>`<tr><td class="l">${esc(b.name)}</td><td>${esc(b.code)}</td><td>${b.is_active?'Active':'<b class="er">Disabled</b>'}</td>`+
+      `<td><button class="g" onclick="brToggle(${b.id},${!b.is_active})">${b.is_active?'Disable':'Enable'}</button></td></tr>`).join('')+'</tbody></table>';
+}
+window.brToggle=async(id,on)=>{
+  const{error}=await db.from('branches').update({is_active:on}).eq('id',id);
+  if(error)return alert(error.message);
+  await loadBranchAdmin();loadLoginBranches();
+};
+$('brAdd').onclick=async()=>{
+  const m=$('brMsg');m.className='er';m.textContent='';
+  const name=$('brName').value.trim();
+  const code=($('brCode').value.trim()||name).toUpperCase().replace(/\s+/g,'');
+  if(!name)return m.textContent='Enter the branch name.';
+  const{error}=await db.from('branches').insert({name,code,is_active:true,tracks_expenses:true});
+  if(error)return m.textContent=/duplicate/i.test(error.message)?'A branch with this name or code already exists.':error.message;
+  m.className='ok';m.textContent='Branch added. Reload the page to use it in Entry.';
+  $('brName').value='';$('brCode').value='';
+  await loadBranchAdmin();loadLoginBranches();
+};
 </script></main></body></html>
