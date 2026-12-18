@@ -1,7 +1,7 @@
 // Vercel serverless function: create and manage dw-data logins by login ID.
 // Only an active admin can call it. The service key is read from Vercel environment variables.
-const URL_ = process.env.SUPABASE_URL || 'https://elpneossqncuuweysbty.supabase.co';
-const ANON = process.env.SUPABASE_ANON_KEY || 'sb_publishable_p46yQ50H_5NQ5rmQwBl_yQ_iWLAlqIs';
+const URL_ = process.env.SUPABASE_URL || 'https://ksamnxmodrmrpuxeizej.supabase.co';
+const ANON = process.env.SUPABASE_ANON_KEY || 'sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB';
 const SERVICE = process.env.SUPABASE_SERVICE_KEY;
 const DOMAIN = 'dwcard.invalid';
 const ROLES = ['admin', 'partial_admin', 'optometrist', 'staff'];
