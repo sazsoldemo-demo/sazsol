@@ -2845,6 +2845,9 @@ function decorateMenu(){
   const list=document.createElement('div');list.id='menuList';
   bar.insertBefore(list,navDiv||null);
   if(navDiv){navDiv.querySelectorAll('button').forEach(b=>list.appendChild(b));navDiv.remove();}
+  const pb=[...list.querySelectorAll('button')].find(b=>b.textContent.trim()==='Press');
+  const lo=list.querySelector('#logout');
+  if(pb&&lo)list.insertBefore(pb,lo);
   let k=0;
   list.querySelectorAll('button').forEach(b=>{
     b.style.background=b.id==='logout'?'#dc2626':MENU_COLORS[k%MENU_COLORS.length];
