@@ -69,6 +69,15 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 .hCard{background:linear-gradient(135deg,var(--c),#0f172a);color:#fff;border-radius:16px;padding:18px 26px;min-width:200px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .hCard small{opacity:.85;display:block}
 .hCard b{font-size:28px}
+
+#menuList{display:flex!important;flex-direction:column;gap:8px;width:100%;margin:0}
+#menuList button{width:100%!important;text-align:left!important;padding:12px 14px!important;border-radius:12px!important;font:600 15px system-ui,sans-serif!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(0,0,0,.25)!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
+#menuList button.on{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+#menuList button:hover{filter:brightness(1.12)}
+.bname.big{background:linear-gradient(90deg,#2563eb,#7c3aed,#0d9488);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:64px}
+.hCard{padding:20px 28px;border-radius:18px}
+.hCard small{font-size:14px;letter-spacing:.02em}
+.hCard b{font-size:34px}
 </style></head><body><main>
 
 <section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
@@ -2832,9 +2841,17 @@ function decorateMenu(){
   if(!bar||bar.dataset.dec)return;bar.dataset.dec=1;
   const top=document.createElement('div');top.id='brandTop';top.innerHTML='<span class="bname">SAZSOL</span>';
   bar.insertBefore(top,bar.firstChild);
+  const navDiv=[...bar.children].find(d=>d.tagName==='DIV'&&d.querySelector('button'));
+  const list=document.createElement('div');list.id='menuList';
+  bar.insertBefore(list,navDiv||null);
+  if(navDiv){navDiv.querySelectorAll('button').forEach(b=>list.appendChild(b));navDiv.remove();}
+  let k=0;
+  list.querySelectorAll('button').forEach(b=>{
+    b.style.background=b.id==='logout'?'#dc2626':MENU_COLORS[k%MENU_COLORS.length];
+    if(b.id!=='logout')k++;
+  });
   const bot=document.createElement('div');bot.id='brandBottom';bot.textContent="Product by Sa'z Tech";
   bar.appendChild(bot);
-  let k=0;bar.querySelectorAll('button').forEach(b=>{b.style.background=MENU_COLORS[k%MENU_COLORS.length];k++});
   loadBrandLogo();
 }
 async function loadBrandLogo(){
