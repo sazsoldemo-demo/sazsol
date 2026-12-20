@@ -32,6 +32,11 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 .rxt th{font-size:12px;color:var(--mu);font-weight:600}
 .rxt th:first-child{text-align:left;color:var(--tx);font-size:13px;padding-right:10px;white-space:nowrap}
 .rxi{width:50px;padding:7px 2px;text-align:center;font-size:14px}
+
+.homewrap{position:relative;width:min(92vw,520px);height:min(92vw,520px);margin:24px auto}
+.hcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 44px/1 system-ui,sans-serif;letter-spacing:.08em;color:#1d4ed8;text-align:center}
+.htile{position:absolute;transform:translate(-50%,-50%);width:118px;height:56px;border:0;border-radius:16px;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.htile:hover{filter:brightness(1.12)}
 </style></head><body><main>
 
 <section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
@@ -49,9 +54,10 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 
 <section id="app" hidden>
   <div class="bar noprint"><h1 id="who"></h1>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" id="tabE">Entry</button><button class="g" id="tabJ">Job Entry</button><button class="g" id="tabR">Reports</button><button class="g" id="tabS">Salesmen</button><button class="g" id="tabT">Staff</button><button class="g" id="tabC">Commission</button><button class="g" id="tabW">WhatsApp</button><button class="g" id="tabM">Send Msg</button><button class="g" id="tabI">Import</button><button class="g" id="tabV">Inventory</button><button class="g" id="tabA" hidden>Accounts</button> <button class="g" id="logout">Logout</button> <button class="g" onclick="location.href='/press/'">Press</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" id="tabH">Home</button> <button class="g" id="tabE">Entry</button><button class="g" id="tabJ">Job Entry</button><button class="g" id="tabR">Reports</button><button class="g" id="tabS">Salesmen</button><button class="g" id="tabT">Staff</button><button class="g" id="tabC">Commission</button><button class="g" id="tabW">WhatsApp</button><button class="g" id="tabM">Send Msg</button><button class="g" id="tabI">Import</button><button class="g" id="tabV">Inventory</button><button class="g" id="tabA" hidden>Accounts</button> <button class="g" id="logout">Logout</button> <button class="g" onclick="location.href='/press/'">Press</button></div>
   </div>
 
+  <div id="home" hidden><div class="homewrap" id="homeWrap"></div></div>
   <div id="entry">
     <div class="card"><h2>New entry</h2>
       <div class="grid">
@@ -415,7 +421,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 let me, canEnter, bossPhone='', branchInfo={}, editingId=null, preEditDate=null;
 
 const show=id=>{$('login').hidden=id!=='login';$('app').hidden=id!=='app'};
-const tab=t=>{$('accounts').hidden=t!=='A';$('tabA').classList.toggle('on',t==='A');$('entry').hidden=t!=='E';$('jobentry').hidden=t!=='J';$('report').hidden=t!=='R';$('sal').hidden=t!=='S';$('staff').hidden=t!=='T';$('comm').hidden=t!=='C';$('wa').hidden=t!=='W';$('msgs').hidden=t!=='M';$('imp').hidden=t!=='I';$('inventory').hidden=t!=='V';['E','J','R','S','T','C','W','M','I','V'].forEach(x=>$('tab'+x).classList.toggle('on',t===x))};
+const tab=t=>{$('home').hidden=t!=='H';if(t==='H')dataHome();$('accounts').hidden=t!=='A';$('tabA').classList.toggle('on',t==='A');$('entry').hidden=t!=='E';$('jobentry').hidden=t!=='J';$('report').hidden=t!=='R';$('sal').hidden=t!=='S';$('staff').hidden=t!=='T';$('comm').hidden=t!=='C';$('wa').hidden=t!=='W';$('msgs').hidden=t!=='M';$('imp').hidden=t!=='I';$('inventory').hidden=t!=='V';['E','J','R','S','T','C','W','M','I','V'].forEach(x=>$('tab'+x).classList.toggle('on',t===x))};
 
 // ---- WhatsApp helpers (click-to-chat; opens WhatsApp with the message pre-filled) ----
 function waNum(p){p=(p||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice(1);
@@ -607,7 +613,7 @@ async function openApp(){
   await loadBoss();$('noBoss').hidden=!!bossPhone;
   $('tabA').hidden=me.role!=='admin';
   updateExtras();show('app');
-  tab(can('entry')?'E':can('reports')?'R':'J');
+  tab('H');
   invInit(me.branches);
   if(window.loadInvForJE)loadInvForJE();
   if(canEnter){loadSalesmen();loadList();loadFbr();loadExpenses()}
@@ -2748,4 +2754,25 @@ $('brAdd').onclick=async()=>{
   $('brName').value='';$('brCode').value='';
   await loadBranchAdmin();loadLoginBranches();
 };
+
+function homeBuild(wrapId, items){
+  const wrap=document.getElementById(wrapId);
+  wrap.innerHTML='<div class="hcenter">SAZSOL</div>';
+  const vis=items.filter(i=>i.vis());
+  const n=Math.max(vis.length,1);
+  vis.forEach((it,k)=>{
+    const a=-Math.PI/2+2*Math.PI*k/n;
+    const b=document.createElement('button');
+    b.className='htile';b.textContent=it.label;b.style.background=it.color;
+    b.style.left=(50+38*Math.cos(a))+'%';b.style.top=(50+38*Math.sin(a))+'%';
+    b.onclick=it.go;
+    wrap.appendChild(b);
+  });
+}
+
+const DATA_HOME=[['Entry','#2563eb','tabE'],['Job Entry','#7c3aed','tabJ'],['Reports','#0d9488','tabR'],['Salesmen','#ea580c','tabS'],['Staff','#db2777','tabT'],['Commission','#ca8a04','tabC'],['WhatsApp','#16a34a','tabW'],['Send Msg','#15803d','tabM'],['Import','#4b5563','tabI'],['Inventory','#0891b2','tabV'],['Accounts','#dc2626','tabA']];
+function dataHome(){
+  homeBuild('homeWrap',DATA_HOME.map(([label,color,id])=>({label,color,vis:()=>!document.getElementById(id).hidden,go:()=>document.getElementById(id).click()})));
+}
+$('tabH').onclick=()=>tab('H');
 </script></main></body></html>
