@@ -80,6 +80,12 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 .hCard b{font-size:34px}
 #app>.bar{flex-wrap:nowrap!important;overflow-y:auto!important;overflow-x:hidden!important;width:220px!important;box-sizing:border-box}
 #app>.bar>*{flex-shrink:0}
+
+#menuList .mgGroup{display:flex;flex-direction:column;gap:6px;width:100%}
+#menuList .mgHead{width:100%!important;text-align:left!important;padding:12px 14px!important;border-radius:12px!important;font:700 15px system-ui,sans-serif!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(0,0,0,.25)!important;cursor:pointer}
+#menuList .mgSub{display:none;flex-direction:column;gap:6px;padding-left:12px}
+#menuList .mgSub.open{display:flex}
+#menuList .mgItem{padding:9px 12px!important;font-size:14px!important;border-radius:10px!important;opacity:.95}
 </style></head><body><main>
 
 <section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
@@ -2894,4 +2900,43 @@ $('logoRemove').onclick=async()=>{
   $('logoMsg').className='ok';$('logoMsg').textContent='Logo removed.';loadBrandLogo();
 };
 decorateMenu();
+
+// ---- Menu groups: Sales, Admin, Messages open into sub-tiles ----
+function buildMenuGroups(){
+  const list=document.getElementById('menuList');if(!list)return;
+  const byId={};
+  list.querySelectorAll('button').forEach(b=>{byId[b.id||b.textContent.trim()]=b});
+  list.innerHTML='';
+  const group=(name,color,ids)=>{
+    const head=document.createElement('button');head.className='mgHead';head.style.background=color;head.textContent=name+'  ▾';
+    const box=document.createElement('div');box.className='mgSub';
+    ids.forEach(id=>{const b=byId[id];if(b){b.classList.add('mgItem');b.style.background=color;box.appendChild(b)}});
+    head.onclick=()=>{const open=box.classList.toggle('open');head.textContent=name+(open?'  ▴':'  ▾')};
+    const wrap=document.createElement('div');wrap.className='mgGroup';
+    wrap.appendChild(head);wrap.appendChild(box);
+    wrap._box=box;wrap._ids=ids;
+    list.appendChild(wrap);
+    return wrap;
+  };
+  const G=[];
+  if(byId.tabH)list.appendChild(byId.tabH);
+  G.push(group('Sales','#2563eb',['tabE','tabJ','tabR']));
+  if(byId.tabV)list.appendChild(byId.tabV);
+  G.push(group('Admin','#db2777',['tabS','tabT','tabC','tabA']));
+  G.push(group('Messages','#16a34a',['tabW','tabM']));
+  if(byId.tabI)list.appendChild(byId.tabI);
+  if(byId['Press'])list.appendChild(byId['Press']);
+  if(byId.logout)list.appendChild(byId.logout);
+  window.MENU_GROUPS=G;
+}
+function refreshMenuGroups(){
+  (window.MENU_GROUPS||[]).forEach(g=>{
+    const visible=g._ids.some(id=>{const b=document.getElementById(id);return b&&!b.hidden});
+    g.style.display=visible?'':'none';
+  });
+}
+const _openAppBase=openApp;
+openApp=async function(){await _openAppBase.apply(this,arguments);refreshMenuGroups()};
+buildMenuGroups();
+refreshMenuGroups();
 </script></main></body></html>
