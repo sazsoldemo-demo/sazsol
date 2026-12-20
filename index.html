@@ -41,8 +41,8 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 #app{display:flex;align-items:flex-start;min-height:100vh}
 #content{flex:1;min-width:0}
 #app>.bar{flex:0 0 220px;position:sticky;top:0;height:100vh;overflow:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:16px;background:var(--card);border-right:1px solid var(--bd);margin:0}
-#app>.bar>div{display:flex!important;flex-direction:column;gap:6px!important}
-#app>.bar button{width:100%;text-align:left;margin:0}
+#app>.bar>div{display:flex!important;flex-direction:column;gap:6px!important;width:100%;box-sizing:border-box;padding:0;margin:0}
+#app>.bar button{width:100%;box-sizing:border-box;text-align:left;margin:0;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app>.bar h1{font-size:16px;margin:0 0 4px}
 .menuBtn{display:none}
 @media (max-width:820px){
@@ -52,6 +52,23 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
   #content{padding-top:56px}
   .menuBtn{display:block;position:fixed;top:8px;left:8px;z-index:60}
 }
+
+#app>.bar{background:linear-gradient(170deg,#0f172a 0%,#1e1b4b 50%,#0c4a6e 100%)!important;background-size:200% 200%;animation:barShift 14s ease infinite alternate;color:#fff;border-right:0!important}
+@keyframes barShift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+#app>.bar h1{color:#fff}
+#app>.bar button{color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(0,0,0,.25);font-weight:600}
+#app>.bar button.on{outline:3px solid rgba(255,255,255,.75);outline-offset:1px}
+#brandTop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 14px;border-bottom:1px solid rgba(255,255,255,.2)}
+#brandTop img{max-width:170px;max-height:90px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
+.bname{font:800 26px/1 system-ui,sans-serif;letter-spacing:.1em;color:#fff}
+.bname.big{font:800 54px/1 system-ui,sans-serif;letter-spacing:.1em;color:#1d4ed8}
+#brandBottom{margin-top:auto;font:600 12px system-ui,sans-serif;color:rgba(255,255,255,.8);text-align:center;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}
+.hHero{text-align:center;padding:28px 0 10px}
+.hWelcome{color:var(--mu);margin:10px 0 0}
+.hCards{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.hCard{background:linear-gradient(135deg,var(--c),#0f172a);color:#fff;border-radius:16px;padding:18px 26px;min-width:200px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.hCard small{opacity:.85;display:block}
+.hCard b{font-size:28px}
 </style></head><body><main>
 
 <section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
@@ -300,7 +317,11 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
   </div>
   <button class="g" id="acGen">Generate password</button> <button id="acSave">Create login</button> <span id="acMsg"></span>
  </div>
- <div class="card"><h2>Branches</h2>
+ <div class="card"><h2>Business logo</h2>
+ <p style="color:var(--mu);font-size:13px;margin-top:0">Shown at the top of the side menu and on the home page. PNG or JPG, up to 300 KB.</p>
+ <input id="logoFile" type="file" accept="image/png,image/jpeg"> <button id="logoSave">Save logo</button> <button class="g" id="logoRemove">Remove</button> <span id="logoMsg"></span>
+</div>
+<div class="card"><h2>Branches</h2>
  <div class="grid"><div><label>Branch name</label><input id="brName" placeholder="e.g. Gulberg"></div>
  <div><label>Short code (optional)</label><input id="brCode" placeholder="e.g. GB"></div>
  <div style="align-self:end"><button id="brAdd">Add branch</button></div></div>
@@ -2803,4 +2824,52 @@ $('tabH').onclick=()=>tab('H');
   document.body.appendChild(mb);
   bar.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')document.body.classList.remove('menu-open')});
 })();
+
+// ---- Menu: colours, logo, footer; logo and totals on the home page ----
+const MENU_COLORS=['#2563eb','#7c3aed','#0d9488','#ea580c','#db2777','#ca8a04','#16a34a','#0891b2','#dc2626','#4b5563'];
+function decorateMenu(){
+  const bar=document.querySelector('#app>.bar');
+  if(!bar||bar.dataset.dec)return;bar.dataset.dec=1;
+  const top=document.createElement('div');top.id='brandTop';top.innerHTML='<span class="bname">SAZSOL</span>';
+  bar.insertBefore(top,bar.firstChild);
+  const bot=document.createElement('div');bot.id='brandBottom';bot.textContent="Product by Sa'z Tech";
+  bar.appendChild(bot);
+  let k=0;bar.querySelectorAll('button').forEach(b=>{b.style.background=MENU_COLORS[k%MENU_COLORS.length];k++});
+  loadBrandLogo();
+}
+async function loadBrandLogo(){
+  const{data}=await db.from('settings').select('value').eq('key','brand_logo').maybeSingle();
+  const top=document.getElementById('brandTop');
+  if(top)top.innerHTML=data&&data.value?`<img src="${data.value}" alt="Logo">`:'<span class="bname">SAZSOL</span>';
+}
+dataHome=async function(){
+  const w=$('homeWrap');
+  if(!w)return;
+  const{data:sales}=await db.from('sales').select('received').eq('entry_date',today());
+  const total=(sales||[]).reduce((t,r)=>t+n(r.received),0),count=(sales||[]).length;
+  w.innerHTML=`<div class="hHero"><div id="homeLogo"></div><p class="hWelcome">Welcome, ${esc(me?.full_name||'')}</p></div>`+
+    `<div class="hCards"><div class="hCard" style="--c:#2563eb"><small>Sales received today</small><b>${fmt(total)}</b></div>`+
+    `<div class="hCard" style="--c:#7c3aed"><small>Entries today</small><b>${count}</b></div></div>`;
+  const{data:l}=await db.from('settings').select('value').eq('key','brand_logo').maybeSingle();
+  const hl=document.getElementById('homeLogo');
+  if(hl)hl.innerHTML=l&&l.value?`<img src="${l.value}" alt="Logo" style="max-width:260px;max-height:150px;object-fit:contain">`:'<div class="bname big">SAZSOL</div>';
+};
+$('logoSave').onclick=()=>{
+  const f=$('logoFile').files[0],m=$('logoMsg');m.className='er';m.textContent='';
+  if(!f)return m.textContent='Choose an image.';
+  if(f.size>300000)return m.textContent='The image is larger than 300 KB.';
+  const r=new FileReader();
+  r.onload=async()=>{
+    await db.from('settings').delete().eq('key','brand_logo');
+    const{error}=await db.from('settings').insert({key:'brand_logo',value:r.result});
+    if(error)return m.textContent=error.message;
+    m.className='ok';m.textContent='Logo saved.';loadBrandLogo();
+  };
+  r.readAsDataURL(f);
+};
+$('logoRemove').onclick=async()=>{
+  await db.from('settings').delete().eq('key','brand_logo');
+  $('logoMsg').className='ok';$('logoMsg').textContent='Logo removed.';loadBrandLogo();
+};
+decorateMenu();
 </script></main></body></html>
