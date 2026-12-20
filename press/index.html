@@ -61,6 +61,11 @@ body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed
  body.rp .t th,body.rp .t td{border-color:#000}
  html,body{margin:0;padding:0;background:#fff}
 }
+
+.homewrap{position:relative;width:min(92vw,520px);height:min(92vw,520px);margin:24px auto}
+.hcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 44px/1 system-ui,sans-serif;letter-spacing:.08em;color:#1d4ed8;text-align:center}
+.htile{position:absolute;transform:translate(-50%,-50%);width:118px;height:56px;border:0;border-radius:16px;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.htile:hover{filter:brightness(1.12)}
 </style>
 <style id="pgstyle"></style>
 </head>
@@ -90,10 +95,11 @@ body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed
 <div id="app" hidden>
 <header><span>DW PRES CARD <small id="ver"></small></span><span id="who"></span><span><button id="lout">Log out</button> <button onclick="location.href='/'">Data</button></span></header>
 <nav>
- <button data-t="rec" class="on" id="nav-rec">Records</button><button data-t="his">Patient history</button><button data-t="rpt">Reports</button><button data-t="imp">Import</button>
+ <button data-t="home">Home</button><button data-t="rec" class="on" id="nav-rec">Records</button><button data-t="his">Patient history</button><button data-t="rpt">Reports</button><button data-t="imp">Import</button>
 </nav>
 <main>
 
+<div id="t-home" class="tab" hidden><div class="homewrap" id="homeWrap"></div></div>
 <div id="t-rec" class="tab"><div class="cols">
  <div>
   <section>
@@ -351,7 +357,7 @@ function showApp(){
   document.querySelector('nav button[data-t="rec"]').hidden=!me.canWrite;
   {const t=new Date();$('rfrom').value=ymd(new Date(t.getFullYear(),t.getMonth(),1));$('rto').value=ymd(t)}
   fillBranches();fillReportBranches();
-  fill(null);if(me.canWrite)loadRecent();loadP();showTab(me.canWrite?'rec':'his');
+  fill(null);if(me.canWrite)loadRecent();loadP();showTab('home');
 }
 
 /* ---------- branches in the form and reports ---------- */
@@ -390,7 +396,7 @@ function showTab(t){
   if(t==='rec'&&!me.canWrite)t='his';
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);
-  if(t==='rpt')buildReport();
+  if(t==='rpt')buildReport();if(t==='home')pressHome();
 }
 
 /* ---------- form ---------- */
@@ -663,6 +669,27 @@ async function loadLoginBranches(){
   $('lBranch').innerHTML='<option value="">— choose branch —</option>'+(data||[]).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
 }
 loadLoginBranches();
+
+function homeBuild(wrapId, items){
+  const wrap=document.getElementById(wrapId);
+  wrap.innerHTML='<div class="hcenter">SAZSOL</div>';
+  const vis=items.filter(i=>i.vis());
+  const n=Math.max(vis.length,1);
+  vis.forEach((it,k)=>{
+    const a=-Math.PI/2+2*Math.PI*k/n;
+    const b=document.createElement('button');
+    b.className='htile';b.textContent=it.label;b.style.background=it.color;
+    b.style.left=(50+38*Math.cos(a))+'%';b.style.top=(50+38*Math.sin(a))+'%';
+    b.onclick=it.go;
+    wrap.appendChild(b);
+  });
+}
+const PRESS_HOME=[['Records','#2563eb','rec'],['Patient history','#7c3aed','his'],['Reports','#0d9488','rpt'],['Import','#4b5563','imp']];
+function pressHome(){
+  homeBuild('homeWrap',PRESS_HOME.map(([label,color,nav])=>({label,color,
+    vis:()=>{const b=document.querySelector('nav button[data-t="'+nav+'"]');return !!b&&!b.hidden},
+    go:()=>showTab(nav)})));
+}
 </script>
 </body>
 </html>
