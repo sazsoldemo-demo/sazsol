@@ -1,1 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DW Pres Card Online</title>
+<style>
+:root{--ink:#16302b;--red:#d6303f;--bg:#eef3f1;--card:#fff;--line:#c9d6d2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.4 "Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--ink);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
+header small{font-weight:400;opacity:.8}header button{padding:4px 12px}
+nav{display:flex;gap:4px;padding:10px 16px 0;max-width:1200px;margin:auto;flex-wrap:wrap}
+nav button{border-radius:6px 6px 0 0;border-bottom:0}nav button.on{background:var(--ink);color:#fff}
+main{padding:0 16px 16px;max-width:1200px;margin:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:16px}
+h2{margin:0 0 10px;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+label{display:block;font-size:12px;color:#51655f;margin-bottom:2px}
+input,select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:5px;font:inherit;color:var(--ink);background:#fff}
+input:disabled,select:disabled{background:#f1f4f3}
+input:focus,select:focus{outline:2px solid var(--red);outline-offset:-1px}
+table.rx{width:100%;border-collapse:collapse;margin:6px 0 10px}
+.rx th,.rx td{border:1px solid var(--red);padding:3px;text-align:center}
+.rx th{font-size:12px;background:#fdecee}.rx td input{border:0;text-align:center;padding:6px 2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;font:inherit;cursor:pointer}
+button.p{background:var(--red);border-color:var(--red);color:#fff}button.s{background:var(--ink);color:#fff}
+#msg{font-size:13px;min-height:18px;margin-top:6px}
+.rec{display:flex;justify-content:space-between;gap:8px;padding:7px 6px;border-bottom:1px solid var(--line)}
+.rec:hover{background:#f3f8f6}.rec small,small.g{color:#51655f}
+.act{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.act button{padding:3px 9px;font-size:13px}
+.ro{background:#fff4d6;border:1px solid #e3c36a;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:13px}
+.t{width:100%;border-collapse:collapse;font-size:13px}.t th,.t td{border:1px solid var(--line);padding:4px 6px;text-align:center}.t th{background:#f3f8f6}
+.t td:first-child,.t td.l{text-align:left}.t td.chg{background:#fff1a8;font-weight:700}
+.scroll{overflow:auto}
+.grp{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:12px}
+#login{display:flex;justify-content:center;padding:60px 16px}
+.lbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;width:320px}
+.lbox h1{margin:0 0 14px;font-size:20px}.lbox input{margin-bottom:10px}.lbox button{width:100%}
+.ov{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(22,48,43,.88);z-index:50}
+#lmsg,#bmsg{color:var(--red);font-size:13px;min-height:18px}
+.pcard{box-sizing:border-box;width:85.6mm;height:54mm;background:#fff;padding:3mm 4mm;color:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.pcard .r{display:flex;gap:2mm;align-items:flex-end}
+.pcard .k{font:700 11px "Times New Roman",serif;color:#000;white-space:nowrap}
+.pcard .v{flex:1;border-bottom:.35mm solid #d6303f;font:700 11.5px Verdana,Tahoma,sans-serif;min-height:5mm;line-height:5mm;padding:0 1mm;white-space:nowrap;overflow:hidden;color:#000}
+.pcard .w3{flex:3}.pcard .w2{flex:2}
+.pcard table{width:100%;table-layout:fixed;border-collapse:collapse;border:.5mm solid #d6303f}
+.pcard td,.pcard th{border:.35mm solid #d6303f;text-align:center;padding:0;height:6mm;font:700 11.5px Verdana,Tahoma,sans-serif;color:#000;width:16.666%}
+.pcard th{font:700 10.5px "Times New Roman",serif}
+#card{border-radius:3.2mm;border:1px solid #888;box-shadow:0 4px 14px rgba(0,0,0,.25);position:relative}
+body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed #d6303f;border-radius:1.5mm;pointer-events:none}
+#cardwrap{display:flex;justify-content:center;margin-top:10px;overflow:auto}
+#cardprint,#rptprint,#gridtest{display:none}
+@media print{
+ body.pc #app,body.pc #login,body.rp #app,body.rp #login{display:none!important}
+ body.pc #cardprint{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.rp #rptprint{display:block!important}
+ body.rp .t th,body.rp .t td{border-color:#000}
+ html,body{margin:0;padding:0;background:#fff}
+}
+</style>
+<style id="pgstyle"></style>
+</head>
+<body class="guide">
 
+<div id="login">
+ <div class="lbox">
+  <h1>DW PRES CARD</h1>
+  <div id="lmsg"></div>
+  <label>Branch</label><select id="lBranch" style="width:100%;padding:9px;margin-bottom:12px"></select><label>Login ID</label><input id="lu" autocomplete="username" autocapitalize="none" placeholder="e.g. demo">
+  <label>Password</label><input id="lp" type="password" autocomplete="current-password">
+  <button class="p" id="lgo">Log in</button>
+ </div>
+</div>
+
+<div id="bpick" class="ov" hidden>
+ <div class="lbox">
+  <h1>Which branch are you at today?</h1>
+  <small class="g">You can add and edit records only for the branch you choose.</small>
+  <select id="bsel" style="margin:10px 0"></select>
+  <button class="p" id="bgo">Continue</button>
+  <div id="bmsg"></div>
+  <button id="blo" style="margin-top:8px">Log out</button>
+ </div>
+</div>
+
+<div id="app" hidden>
+<header><span>DW PRES CARD <small id="ver"></small></span><span id="who"></span><span><button id="lout">Log out</button></span></header>
+<nav>
+ <button data-t="rec" class="on" id="nav-rec">Records</button><button data-t="his">Patient history</button><button data-t="rpt">Reports</button><button data-t="imp">Import</button>
+</nav>
+<main>
+
+<div id="t-rec" class="tab"><div class="cols">
+ <div>
+  <section>
+   <h2 id="ftitle">New record</h2>
+   <div class="ro" id="rob" hidden>This record belongs to another branch, or your login is view-only. You can view and print it, but not change it.</div>
+   <div class="row">
+    <div><label>Name</label><input id="name" autocomplete="off" style="text-transform:uppercase"></div>
+    <div><label>Age</label><input id="age" type="number" min="0"></div>
+    <div><label>Date</label><input id="date" type="date"></div>
+   </div>
+   <div class="row">
+    <div><label>Mobile no. (not printed)</label><input id="mobile" type="tel" inputmode="tel" placeholder="03XX-XXXXXXX"></div>
+    <div><label>Branch</label><select id="branch"></select></div>
+    <div><label>Ref #</label><input id="ref" disabled></div>
+   </div>
+   <div class="row"><div><label>Follow up</label><input id="follow" placeholder="6 months"></div></div>
+   <table class="rx">
+    <tr><th>Eye</th><th>Sph</th><th>Cyl</th><th>Axis</th><th>Add</th><th>V/A</th></tr>
+    <tr><th>R</th><td><input id="rs"></td><td><input id="rc"></td><td><input id="ra"></td><td><input id="rd"></td><td><input id="rv"></td></tr>
+    <tr><th>L</th><td><input id="ls"></td><td><input id="lc"></td><td><input id="la"></td><td><input id="ld"></td><td><input id="lv"></td></tr>
+   </table>
+   <div class="row">
+    <div><label>IPD (mm)</label><input id="ipd"></div>
+    <div><label>Remarks</label><input id="rem" placeholder="Constant Use"></div>
+    <div><label>Prescribed by (optometrist)</label><select id="by"></select></div>
+   </div>
+   <div class="row">
+    <div><label>Prescription type (not printed)</label><select id="rxt"><option value="new">New</option><option value="old">Old</option><option value="cl">Contact lens (CL)</option></select></div>
+   </div>
+   <div class="btns">
+    <button class="s" id="save">Save</button>
+    <button class="p" id="saveprint">Save &amp; Print card</button>
+    <button id="print">Print only</button>
+    <button id="new">New</button>
+    <button id="copy" hidden>New test (copy)</button>
+    <button id="del" hidden style="color:var(--red);border-color:var(--red)">Delete</button>
+   </div>
+   <div id="msg"></div>
+  </section>
+  <section>
+   <h2>Recent records</h2>
+   <input id="rq" placeholder="Search name or mobile in this list…">
+   <div id="list" class="scroll" style="max-height:340px;margin-top:8px"></div>
+  </section>
+ </div>
+ <section>
+  <h2>Card preview (85.6 × 54 mm)</h2>
+  <div id="cardwrap"><div id="card" class="pcard"></div></div>
+  <div class="btns" style="justify-content:center;align-items:center;font-size:13px">
+   <label style="margin:0">Zoom <select id="zoom" style="width:auto;padding:4px"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+   <label style="margin:0"><input type="checkbox" id="guide" checked style="width:auto"> Safe margin</label>
+  </div>
+  <details style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+   <summary style="cursor:pointer;font-weight:600">Printer setup (this PC only)</summary>
+   <div class="row" style="margin-top:8px;grid-template-columns:repeat(3,1fr)">
+    <div><label>Printer</label><select id="ppre"><option value="L805">Epson L805</option><option value="L8050">Epson L8050</option></select></div>
+    <div><label>Print page</label><select id="pmode"><option value="a4">A4</option><option value="cd">CD/DVD 120×120</option><option value="card">Card 85.6×54</option></select></div>
+    <div><label>Rotate</label><select id="prot"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+   </div>
+   <div class="row" style="grid-template-columns:1fr 1fr auto">
+    <div><label>Card left (mm)</label><input id="px" type="number" step="0.5" placeholder="centre"></div>
+    <div><label>Card top (mm)</label><input id="py" type="number" step="0.5" placeholder="centre"></div>
+    <div style="align-self:end"><button id="ptest">Print calibration grid</button></div>
+   </div>
+   <p class="g" style="font-size:12px;margin:6px 0 0">Chrome print window: paper size A4, margins None, scale 100%. Print the grid on a spare card, read the numbers at the card's top-left corner and type them in Card left / Card top. Settings are saved on this PC for each printer.</p>
+  </details>
+ </section>
+</div></div>
+
+<div id="t-his" class="tab" hidden>
+ <section>
+  <h2>Patient history (all branches)</h2>
+  <div class="row" style="grid-template-columns:1fr auto"><div><label>Mobile number (or name)</label><input id="hq" placeholder="0300-1234567"></div><div style="align-self:end"><button class="p" id="hgo">Search</button></div></div>
+  <small class="g">Any format works: 0300-1234567, 0300 1234567, 03001234567.</small>
+  <div id="hout"></div>
+ </section>
+</div>
+
+<div id="t-rpt" class="tab" hidden>
+ <section>
+  <h2>Summary report</h2>
+  <div class="row" style="grid-template-columns:1fr 1fr 1fr auto">
+   <div><label>From</label><input id="rfrom" type="date"></div>
+   <div><label>To</label><input id="rto" type="date"></div>
+   <div id="rbrw"><label>Branch</label><select id="rbr"></select></div>
+   <div style="align-self:end"><label style="white-space:nowrap;margin-bottom:8px"><input id="rdet" type="checkbox" style="width:auto"> Show names</label></div>
+  </div>
+  <div id="rptout" class="scroll"></div>
+  <div class="btns"><button class="s" id="rprint">Print report</button><button id="rcsv">Download CSV</button></div>
+  <p class="g" style="font-size:12px;margin:6px 0 0">Eye tests are counted by test date. Cards printed are counted only for Save &amp; Print card on a new record; Print only and reprints are not counted.</p>
+ </section>
+</div>
+
+<div id="t-imp" class="tab" hidden>
+ <section>
+  <h2>Import old records (backup file from the offline app)</h2>
+  <div class="row" style="grid-template-columns:1fr"><div><label>Backup file (.json) — imported into the branch you are working at</label><input id="ifile" type="file" accept=".json"></div></div>
+  <div class="btns"><button class="p" id="igo">Import</button></div>
+  <div id="imsg" style="margin-top:8px;font-size:13px"></div>
+  <p class="g" style="font-size:12px">Importing the same file twice does not create duplicates. Records without a mobile number are imported too.</p>
+ </section>
+</div>
+
+</main>
+</div>
+
+<div id="cardprint" class="pcard"></div>
+<div id="gridtest"></div>
+<div id="rptprint"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== SETTINGS ===== */
+const SUPABASE_URL='https://ksamnxmodrmrpuxeizej.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB';
+const EMAIL_DOMAIN='dwcard.invalid';
+const COUNTRY='92';
+const VERSION='2.0';
+/* ==================== */
+
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let me=null,cur=null,ro=false,RECENT=[],HV={},BR=[],PM={},OPT=[],MODS=new Set(),ALLOWED=[],hb=null,RD=null,chan=null;
+const F=['name','age','date','follow','mobile','rs','rc','ra','rd','rv','ls','lc','la','ld','lv','ipd','rem','by'];
+const MAP={name:'patient_name',date:'test_date',follow:'follow_up',rem:'remarks',by:'prescribed_by'};
+const col=f=>MAP[f]||f;
+const brById=id=>BR.find(b=>b.id==id)||null;
+const pressName=id=>(PM[id]||(brById(id)?brById(id).code:'')||'');
+
+function fmt(d){if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:d}
+function ymd(d){const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function cleanName(v){return String(v||'').toUpperCase().replace(/^\s*((MR|MS|MISS)\b\.?\s*)+/,'').replace(/\s+/g,' ').trim()}
+function normMobile(v){let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d=COUNTRY+d.slice(1);else if(d.length===10)d=COUNTRY+d;return d}
+function showMobile(n){n=n||'';const c=COUNTRY.length;return(n.startsWith(COUNTRY)&&n.length===c+10)?'0'+n.slice(c,c+3)+'-'+n.slice(c+3):n}
+function loginEmail(v){
+  const s=String(v||'').trim(),d=s.replace(/\D/g,'');
+  if(!d||!/^[\d\s()+-]+$/.test(s))return null;
+  if(d.length===12&&d.startsWith('92'))return '0'+d.slice(2)+'@'+EMAIL_DOMAIN;
+  if(d.length===11&&d.startsWith('03'))return d+'@'+EMAIL_DOMAIN;
+  if(d.length===10&&d.startsWith('3'))return '0'+d+'@'+EMAIL_DOMAIN;
+  return null;
+}
+function lastBy(){try{return localStorage.getItem('dwLastBy')||''}catch(e){return ''}}
+function note(t,ok){const e=$('msg');e.style.color=ok?'#0a7a3d':'#d6303f';e.textContent=t}
+async function all(qf){let out=[],from=0;for(;;){const{data,error}=await qf().range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+
+/* ---------- login ---------- */
+function showLogin(msg){$('login').hidden=false;$('app').hidden=true;$('bpick').hidden=true;$('lmsg').textContent=msg||''}
+$('lgo').onclick=async()=>{
+  const id=$('lu').value.trim().toLowerCase().replace(/\s+/g,'');
+  if(!id||!$('lp').value){$('lmsg').textContent='Enter the login ID and password.';return}
+  const{error}=await sb.auth.signInWithPassword({email:id.includes('@')?id:id+'@'+EMAIL_DOMAIN,password:$('lp').value});
+  if(error){$('lmsg').textContent='Login ID or password is wrong.';return}
+  LOGIN_BRANCH=+$('lBranch').value||null;
+  $('lp').value='';$('lmsg').textContent='';
+  await start();
+};
+$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgo').click()});
+async function logout(){
+  clearInterval(hb);
+  try{if(me&&me.role!=='admin'&&me.branch)await sb.rpc('release_branch')}catch(e){}
+  await sb.auth.signOut();location.reload();
+}
+$('lout').onclick=logout;$('blo').onclick=logout;
+
+async function loadRefs(){
+  const[{data:br},{data:pm},{data:op}]=await Promise.all([
+    sb.from('branches').select('id,code,name').eq('is_active',true).order('name'),
+    sb.from('branch_press_map').select('press_name,branch_id'),
+    sb.from('optometrists').select('name').eq('is_active',true).order('name')]);
+  BR=br||[];PM={};(pm||[]).forEach(x=>{if(!PM[x.branch_id])PM[x.branch_id]=x.press_name});
+  OPT=(op||[]).map(x=>x.name);
+  $('by').innerHTML='<option value="">— choose —</option>'+OPT.map(n=>`<option>${esc(n)}</option>`).join('');
+}
+
+// same-browser check: a second window cannot hold a different branch
+function otherWindowBranch(){
+  return new Promise(res=>{
+    if(!chan)chan=new BroadcastChannel('dw-press-branch-lock');
+    let answered=false;
+    const h=e=>{if(e.data?.type==='holding'){answered=true;chan.removeEventListener('message',h);res(e.data.branch)}};
+    chan.addEventListener('message',h);chan.postMessage({type:'query'});
+    setTimeout(()=>{chan.removeEventListener('message',h);if(!answered)res(null)},500);
+  });
+}
+
+async function start(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin();return}
+  const uid=session.user.id;
+  await loadRefs();
+  const{data:a}=await sb.from('user_access').select('full_name,role,is_active,default_branch_id').eq('user_id',uid).maybeSingle();
+  if(!a){await sb.auth.signOut();showLogin('This login is not set up for the press app. Use your personal mobile login.');return}
+  if(!a.is_active){await sb.auth.signOut();showLogin('This login is disabled. Contact the admin.');return}
+  const isAdmin=a.role==='admin',isPartial=a.role==='partial_admin';
+  const{data:mods}=await sb.from('user_modules').select('module_code').eq('user_id',uid);
+  MODS=new Set((mods||[]).map(x=>x.module_code));
+  if(isPartial){
+    const{data:ub}=await sb.from('user_branches').select('branch_id').eq('user_id',uid);
+    ALLOWED=BR.filter(b=>(ub||[]).some(x=>x.branch_id===b.id));
+  }else ALLOWED=BR;
+  me={uid,full:a.full_name,role:isAdmin?'admin':isPartial?'partial':'staff',canWrite:isAdmin||MODS.has('press')};
+  if(me.role==='admin'){
+    me.branch=BR.find(b=>b.id===LOGIN_BRANCH)||BR[0]||null;
+  }else if(me.role==='partial'){
+    const first=ALLOWED.find(b=>b.id===LOGIN_BRANCH)||ALLOWED.find(b=>b.id===a.default_branch_id)||ALLOWED[0];
+    if(!first){await sb.auth.signOut();showLogin('No branches are assigned to this login. Contact the admin.');return}
+    const{error}=await sb.rpc('select_branch',{p_branch:first.id});
+    if(error){await sb.auth.signOut();showLogin(error.message);return}
+    me.branch=first;startHB();
+  }else{
+    if(LOGIN_BRANCH){
+      const{error}=await sb.rpc('select_branch',{p_branch:LOGIN_BRANCH});
+      if(error){await sb.auth.signOut();showLogin(error.message);return}
+      me.branch=BR.find(b=>b.id===LOGIN_BRANCH);
+    }else{
+      const ok=await pickBranch();
+      if(!ok){await sb.auth.signOut();showLogin();return}
+    }
+    startHB();
+  }
+  showApp();
+}
+
+function pickBranch(){
+  return new Promise(res=>{
+    $('bsel').innerHTML=ALLOWED.map(b=>`<option value="${b.id}">${esc(pressName(b.id))}</option>`).join('');
+    $('bmsg').textContent='';$('bpick').hidden=false;
+    $('bgo').onclick=async()=>{
+      const b=brById(+$('bsel').value);if(!b)return;
+      const held=await otherWindowBranch();
+      if(held!==null&&held!==b.id){$('bmsg').textContent='This login is open at another branch in another window. Close that window first.';return}
+      const{error}=await sb.rpc('select_branch',{p_branch:b.id});
+      if(error){$('bmsg').textContent=error.message;return}
+      me.branch=b;$('bpick').hidden=true;res(true);
+    };
+    if(!chan)chan=new BroadcastChannel('dw-press-branch-lock');
+    chan.onmessage=e=>{if(e.data?.type==='query'&&me?.branch)chan.postMessage({type:'holding',branch:me.branch.id})};
+  });
+}
+function startHB(){
+  clearInterval(hb);
+  hb=setInterval(async()=>{
+    const{error}=await sb.rpc('select_branch',{p_branch:me.branch.id});
+    if(error){clearInterval(hb);alert('You were signed out: '+error.message);await logout()}
+  },120000);
+}
+
+function showApp(){
+  $('login').hidden=true;$('bpick').hidden=true;$('app').hidden=false;
+  $('who').textContent=me.full;
+  $('ver').textContent='Online v'+VERSION;document.title='DW Pres Card Online v'+VERSION;
+  document.querySelector('nav button[data-t="imp"]').hidden=!me.canWrite;
+  document.querySelector('nav button[data-t="rec"]').hidden=!me.canWrite;
+  {const t=new Date();$('rfrom').value=ymd(new Date(t.getFullYear(),t.getMonth(),1));$('rto').value=ymd(t)}
+  fillBranches();fillReportBranches();
+  fill(null);if(me.canWrite)loadRecent();loadP();showTab(me.canWrite?'rec':'his');
+}
+
+/* ---------- branches in the form and reports ---------- */
+function branchList(){return me.role==='admin'?BR:me.role==='partial'?ALLOWED:(me.branch?[me.branch]:[])}
+function fillBranches(){
+  const list=branchList();
+  $('branch').innerHTML=list.map(b=>`<option value="${b.id}">${esc(pressName(b.id))}</option>`).join('');
+  if(me.branch)$('branch').value=me.branch.id;
+  $('branch').disabled=ro||!!cur||!(me.role==='admin'||me.role==='partial');
+}
+function setBranchSel(id){
+  const s=$('branch');
+  if(![...s.options].some(o=>o.value==id)){const b=brById(id);if(b)s.add(new Option(pressName(id),id))}
+  s.value=id;
+}
+function fillReportBranches(){
+  const list=branchList();
+  $('rbr').innerHTML=(me.role==='staff'?'':`<option value="">${me.role==='partial'?'All my branches':'All branches'}</option>`)+list.map(b=>`<option value="${b.id}">${esc(pressName(b.id))}</option>`).join('');
+  $('rbrw').hidden=me.role==='staff';
+}
+$('branch').onchange=async()=>{
+  const b=brById(+$('branch').value);if(!b)return;
+  if(me.role==='partial'){
+    const{error}=await sb.rpc('select_branch',{p_branch:b.id});
+    if(error){note(error.message);fillBranches();return}
+  }
+  me.branch=b;
+  if(!cur){fill(null);}
+  loadRecent();
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function showTab(t){
+  if(t==='imp'&&!me.canWrite)t='his';
+  if(t==='rec'&&!me.canWrite)t='his';
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!=='t-'+t);
+  if(t==='rpt')buildReport();
+}
+
+/* ---------- form ---------- */
+function read(){
+  const o={};F.forEach(f=>o[f]=$(f).value.trim());
+  o.name=cleanName(o.name);o.rxt=$('rxt').value;o.ref=$('ref').value;
+  o.branch=me.branch?pressName(me.branch.id):'';
+  return o;
+}
+function fill(r){
+  F.forEach(f=>$(f).value=r?(r[col(f)]??''):'');
+  if(r){
+    $('mobile').value=showMobile(r.mobile);$('date').value=r.test_date||'';
+    $('rxt').value=r.rx_type||'new';$('ref').value=r.press_ref||'';
+    $('by').value=r.prescribed_by||'';
+  }else{
+    $('date').value=ymd(new Date());$('by').value=lastBy();$('rxt').value='new';$('ref').value='Auto (on save)';
+  }
+  cur=r?r.id:null;
+  ro=!me.canWrite||(!!r&&me.role!=='admin'&&r.branch_id!==(me.branch?me.branch.id:null));
+  if(r)setBranchSel(r.branch_id);else fillBranches();
+  mode();card();
+}
+function mode(){
+  F.forEach(f=>$(f).disabled=ro);
+  $('rxt').disabled=ro;
+  $('branch').disabled=ro||!!cur||!(me.role==='admin'||me.role==='partial');
+  $('rob').hidden=!ro;
+  $('ftitle').textContent=ro?'Viewing record':(cur?'Editing record':'New record');
+  $('save').hidden=$('saveprint').hidden=ro;
+  $('save').textContent=cur?'Update':'Save';
+  $('saveprint').textContent=cur?'Update & Print card':'Save & Print card';
+  $('del').hidden=!(cur&&me.role==='admin');$('copy').hidden=!cur;
+}
+function cardHTML(d){
+  const R=(k,v,w)=>`<span class="k">${k}</span><span class="v ${w||''}">${esc(v)}</span>`;
+  const T=(e,s,c,a,ad,v)=>`<tr><th>${e}</th><td>${esc(s)}</td><td>${esc(c)}</td><td>${esc(a)}</td><td>${esc(ad)}</td><td>${esc(v)}</td></tr>`;
+  return `<div class="r">${R('Name',d.name,'w3')}${R('Age',d.age)}</div>
+ <div class="r">${R('Date',fmt(d.date))}${R('Follow up',d.follow)}</div>
+ <div class="r">${R('Branch',d.branch,'w3')}${R('Ref #',d.ref&&d.ref!=='Auto (on save)'?d.ref:'')}</div>
+ <table><tr><th>Eye</th><th>Sph</th><th>Cyl</th><th>Axis</th><th>Add</th><th>V/A</th></tr>${T('R',d.rs,d.rc,d.ra,d.rd,d.rv)}${T('L',d.ls,d.lc,d.la,d.ld,d.lv)}</table>
+ <div class="r">${R('IPD',d.ipd?d.ipd+' mm':'mm')}${R('Remarks',d.rem,'w2')}</div>
+ <div class="r">${R('Prescribed By:',d.by)}</div>`;
+}
+function card(){$('card').innerHTML=cardHTML(read())}
+F.forEach(f=>$(f).addEventListener('input',card));
+$('by').onchange=card;$('rxt').onchange=card;
+$('name').addEventListener('input',e=>{const el=e.target,p=el.selectionStart;el.value=el.value.toUpperCase();try{el.setSelectionRange(p,p)}catch(_){}card()});
+$('name').addEventListener('blur',()=>{$('name').value=cleanName($('name').value);card()});
+$('mobile').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9+\-() ]/g,'')});
+$('zoom').onchange=()=>{$('cardwrap').style.zoom=$('zoom').value};$('cardwrap').style.zoom=2;
+$('guide').onchange=()=>document.body.classList.toggle('guide',$('guide').checked);
+
+async function save(){
+  const d=read(),mob=normMobile(d.mobile);
+  if(!d.name){note('Enter the patient name.');$('name').focus();return null}
+  if(mob.length<10){note('Enter a valid mobile number.');$('mobile').focus();return null}
+  if(!d.by){note('Choose the optometrist.');$('by').focus();return null}
+  if(!me.branch){note('Choose a branch.');return null}
+  const row={branch_id:me.branch.id,branch:pressName(me.branch.id),patient_name:d.name,age:d.age,
+    test_date:d.date||ymd(new Date()),follow_up:d.follow,mobile:mob,
+    rs:d.rs,rc:d.rc,ra:d.ra,rd:d.rd,rv:d.rv,ls:d.ls,lc:d.lc,la:d.la,ld:d.ld,lv:d.lv,
+    ipd:d.ipd,remarks:d.rem,prescribed_by:d.by,rx_type:d.rxt,updated_at:new Date().toISOString()};
+  const q=cur?sb.from('visits').update(row).eq('id',cur).select().single():sb.from('visits').insert(row).select().single();
+  const{data,error}=await q;
+  if(error){note('Not saved: '+error.message);return null}
+  cur=data.id;$('ref').value=data.press_ref||'';$('name').value=d.name;$('mobile').value=showMobile(mob);
+  try{localStorage.setItem('dwLastBy',d.by)}catch(e){}
+  mode();card();note('Saved.',true);loadRecent();return data;
+}
+async function doPrint(){
+  if(ro)return;
+  const isNew=!cur;
+  const r=await save();if(!r)return;
+  if(isNew){
+    const{error}=await sb.from('print_log').insert({visit_id:r.id,branch_id:me.branch.id,printed_on:ymd(new Date())});
+    if(error)note('Saved, but card count not recorded: '+error.message);
+  }
+  printCard(false);
+}
+$('save').onclick=save;$('saveprint').onclick=doPrint;$('print').onclick=()=>printCard(false);
+$('new').onclick=()=>{fill(null);note('')};
+$('copy').onclick=()=>{
+  const d=read();
+  fill({...Object.fromEntries(F.map(f=>[col(f),d[f]])),mobile:normMobile(d.mobile),branch_id:me.branch?me.branch.id:null,press_ref:''});
+  cur=null;ro=!me.canWrite;mode();card();note('New test: change the values and save.',true);
+};
+$('del').onclick=async()=>{
+  if(!cur||!confirm('Delete this record permanently?'))return;
+  const{error}=await sb.from('visits').delete().eq('id',cur);
+  if(error){note('Not deleted: '+error.message);return}
+  fill(null);note('Deleted.',true);loadRecent();
+};
+
+/* ---------- recent list ---------- */
+async function loadRecent(){
+  let q=sb.from('visits').select('*').order('created_at',{ascending:false}).limit(80);
+  if(me.role==='staff'&&me.branch)q=q.eq('branch_id',me.branch.id);
+  else if(me.role==='partial'){if(!ALLOWED.length){RECENT=[];renderRecent();return}q=q.in('branch_id',ALLOWED.map(b=>b.id))}
+  const{data,error}=await q;
+  if(error){note(error.message);return}
+  RECENT=data||[];renderRecent();
+}
+function renderRecent(){
+  const q=$('rq').value.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  const L=RECENT.filter(r=>!q||r.patient_name.toLowerCase().includes(q)||(qd&&(r.mobile||'').includes(qd)));
+  $('list').innerHTML=L.map(r=>`<div class="rec"><span><b>${esc(r.patient_name)}</b> <small>${esc(r.press_ref||'')}</small><br><small>${fmt(r.test_date)} · ${esc(showMobile(r.mobile))} · ${esc(pressName(r.branch_id)||r.branch)}</small></span><span class="act"><button data-edit="${r.id}">Open</button><button data-prt="${r.id}">Print</button></span></div>`).join('')||'<small class="g">No records.</small>';
+}
+$('rq').oninput=renderRecent;
+$('list').onclick=e=>{
+  const id=e.target.dataset.edit||e.target.dataset.prt;if(!id)return;
+  const r=RECENT.find(x=>x.id===id);if(!r)return;
+  fill(r);note('');
+  if(e.target.dataset.prt)setTimeout(()=>printCard(false),50);else scrollTo({top:0,behavior:'smooth'});
+};
+
+/* ---------- patient history (RLS limits what each login can see) ---------- */
+const CR=[['Date',v=>fmt(v.test_date)],['Branch',v=>pressName(v.branch_id)||v.branch],['Name',v=>v.patient_name],['R Sph',v=>v.rs],['R Cyl',v=>v.rc],['R Axis',v=>v.ra],['R Add',v=>v.rd],['R V/A',v=>v.rv],['L Sph',v=>v.ls],['L Cyl',v=>v.lc],['L Axis',v=>v.la],['L Add',v=>v.ld],['L V/A',v=>v.lv],['IPD',v=>v.ipd],['Remarks',v=>v.remarks],['Prescribed by',v=>v.prescribed_by]];
+$('hgo').onclick=histSearch;$('hq').addEventListener('keydown',e=>{if(e.key==='Enter')histSearch()});
+async function histSearch(){
+  const q=$('hq').value.trim();if(!q)return;
+  const dg=q.replace(/\D/g,'');
+  let qry=sb.from('visits').select('*').order('test_date',{ascending:true}).order('created_at',{ascending:true}).limit(500);
+  if(dg.length>=4&&!/[a-z]/i.test(q))qry=qry.ilike('mobile','%'+(dg.length>=10?normMobile(q):dg.replace(/^0/,''))+'%');
+  else qry=qry.ilike('patient_name','%'+q.toUpperCase()+'%');
+  $('hout').innerHTML='<p>Searching…</p>';
+  const{data,error}=await qry;
+  if(error){$('hout').innerHTML='<p style="color:#d6303f">'+esc(error.message)+'</p>';return}
+  if(!data.length){$('hout').innerHTML='<p>No records found.</p>';return}
+  HV={};const G={};
+  data.forEach(r=>{HV[r.id]=r;const k=r.mobile||'n:'+r.patient_name;(G[k]=G[k]||[]).push(r)});
+  $('hout').innerHTML=Object.values(G).map(arr=>{
+    const n=arr.length,last=arr[n-1];
+    const picks=n>=3?[arr[0],arr[n-2],arr[n-1]]:arr,lab=n>=3?['Oldest','Previous','Latest']:(n==2?['Oldest','Latest']:['Only visit']);
+    const head='<tr><th></th>'+picks.map((v,i)=>`<th>${lab[i]}</th>`).join('')+'</tr>';
+    const body=CR.map((c,ri)=>'<tr><td class="l"><b>'+c[0]+'</b></td>'+picks.map((v,i)=>{const val=c[1](v)??'';const ch=ri>=3&&i>0&&val!==(c[1](picks[i-1])??'');return`<td class="${ch?'chg':''}">${esc(val)||'&nbsp;'}</td>`}).join('')+'</tr>').join('');
+    const tl=[...arr].reverse().map(v=>{const mine=me.role==='admin'||v.branch_id===(me.branch?me.branch.id:null);return`<tr><td>${fmt(v.test_date)}</td><td>${esc(pressName(v.branch_id))}</td><td>${esc(v.rs||'-')} / ${esc(v.rc||'-')} × ${esc(v.ra||'-')}${v.rd?' add '+esc(v.rd):''} · ${esc(v.rv||'-')}</td><td>${esc(v.ls||'-')} / ${esc(v.lc||'-')} × ${esc(v.la||'-')}${v.ld?' add '+esc(v.ld):''} · ${esc(v.lv||'-')}</td><td>${esc(v.prescribed_by)}</td><td>${me.canWrite?'<span class="act"><button data-hopen="${v.id}">'+(mine?'Open':'View')+'</button><button data-hcopy="${v.id}">New test</button></span>':''}</td></tr>`}).join('');
+    return `<div class="grp"><b style="font-size:16px">${esc(last.patient_name)}</b> <small class="g">· ${esc(showMobile(last.mobile))||'no mobile'} · ${n} visit${n>1?'s':''}</small>
+    <div class="scroll" style="margin-top:8px"><table class="t"><thead>${head}</thead><tbody>${body}</tbody></table></div>
+    <small class="g">Yellow = value changed from the previous column.</small>
+    <div class="scroll" style="margin-top:8px"><table class="t"><thead><tr><th>Date</th><th>Branch</th><th>Right (Sph / Cyl × Axis)</th><th>Left (Sph / Cyl × Axis)</th><th>By</th><th></th></tr></thead><tbody>${tl}</tbody></table></div></div>`;
+  }).join('');
+}
+$('hout').onclick=e=>{
+  const o=e.target.dataset.hopen,c=e.target.dataset.hcopy;
+  if(o){showTab('rec');fill(HV[o]);note('');scrollTo(0,0)}
+  if(c){const r=HV[c];showTab('rec');fill(r);cur=null;ro=!me.canWrite;$('date').value=ymd(new Date());$('ref').value='Auto (on save)';mode();card();note('New test: change the values and save.',true);scrollTo(0,0)}
+};
+
+/* ---------- printing ---------- */
+const PRE={L805:{mode:'a4',rot:0,x:30.5,y:6.5},L8050:{mode:'a4',rot:0,x:'',y:''}},PG={card:[85.6,54],cd:[120,120],a4:[210,297]};
+let PS='L805',P={};
+function loadP(){
+  try{PS=localStorage.getItem('dwPreset')||'L805'}catch(e){}
+  let sv={};try{sv=JSON.parse(localStorage.getItem('dwPrint_'+PS)||'{}')}catch(e){}
+  P=Object.assign({mode:'a4',rot:0,x:'',y:''},PRE[PS],sv);
+  $('ppre').value=PS;$('pmode').value=P.mode;$('prot').value=P.rot;$('px').value=P.x;$('py').value=P.y;
+}
+$('ppre').onchange=()=>{try{localStorage.setItem('dwPreset',$('ppre').value)}catch(e){}loadP()};
+['pmode','prot','px','py'].forEach(i=>$(i).onchange=()=>{P={mode:$('pmode').value,rot:$('prot').value,x:$('px').value,y:$('py').value};try{localStorage.setItem('dwPrint_'+PS,JSON.stringify(P))}catch(e){}});
+function gridSVG(w,h){
+  let g='',t='';
+  for(let i=0;i<=w;i+=10)g+=`<line x1="${i}" y1="0" x2="${i}" y2="${h}" stroke="#000" stroke-width="${i%50?.1:.3}"/>`;
+  for(let j=0;j<=h;j+=10)g+=`<line x1="0" y1="${j}" x2="${w}" y2="${j}" stroke="#000" stroke-width="${j%50?.1:.3}"/>`;
+  for(let i=20;i<w;i+=20)for(let j=20;j<h;j+=20)t+=`<text x="${i+.4}" y="${j-.4}">${i},${j}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}"><g>${g}</g><g font-family="Arial" font-size="2.2" fill="#000">${t}</g><text x="${w/2}" y="10" font-size="6" font-weight="700" text-anchor="middle" font-family="Arial">TOP \u25B2</text></svg>`;
+}
+function printCard(test){
+  let[w,h]=PG[P.mode]||PG.a4;const r=+P.rot||0,sw=(r===90||r===270);
+  if(P.mode==='card'&&sw){[w,h]=[h,w]}
+  const vw=sw?54:85.6,vh=sw?85.6:54;
+  const x=(P.x===''||P.x==null)?(w-vw)/2:+P.x,y=(P.y===''||P.y==null)?(h-vh)/2:+P.y;
+  const left=x+vw/2-42.8,top=y+vh/2-27;
+  $('cardprint').innerHTML=cardHTML(read());
+  $('gridtest').innerHTML=test?gridSVG(w,h):'';
+  $('pgstyle').textContent=`@media print{@page{size:${w}mm ${h}mm;margin:0}html,body{width:${w}mm;height:${h}mm;overflow:hidden}#cardprint{position:absolute;left:${left}mm;top:${top}mm;transform:rotate(${r}deg);transform-origin:50% 50%}${test?'#gridtest{display:block!important;position:absolute;left:0;top:0}#cardprint{outline:.25mm solid #000}':''}}`;
+  document.body.classList.add('pc');
+  setTimeout(()=>{print();document.body.classList.remove('pc');$('pgstyle').textContent='';$('cardprint').innerHTML='';$('gridtest').innerHTML=''},80);
+}
+$('ptest').onclick=()=>printCard(true);
+
+/* ---------- reports ---------- */
+async function reportData(){
+  const a=$('rfrom').value,b=$('rto').value,sel=$('rbr').value;
+  let ids=null;
+  if(me.role==='staff')ids=me.branch?[me.branch.id]:[];
+  else if(sel)ids=[+sel];
+  else if(me.role==='partial')ids=ALLOWED.map(x=>x.id);
+  if(ids&&!ids.length)return{a,b,ids,multi:false,m:{},days:[],BS:{},T:0,P:0};
+  const vq=()=>{let q=sb.from('visits').select('id,test_date,patient_name,branch_id').order('id');if(a)q=q.gte('test_date',a);if(b)q=q.lte('test_date',b);if(ids)q=q.in('branch_id',ids);return q};
+  const pq=()=>{let q=sb.from('print_log').select('id,printed_on,branch_id,visits(patient_name)').order('id');if(a)q=q.gte('printed_on',a);if(b)q=q.lte('printed_on',b);if(ids)q=q.in('branch_id',ids);return q};
+  const[v,p]=await Promise.all([all(vq),all(pq)]);
+  const multi=!ids||ids.length>1,m={};
+  const add=(d,bid,k,n)=>{const key=d+'|'+(multi?bid:'');(m[key]=m[key]||{d,b:pressName(bid),t:[],p:[]})[k].push(n)};
+  v.forEach(r=>add(r.test_date,r.branch_id,'t',r.patient_name));
+  p.forEach(r=>add(r.printed_on,r.branch_id,'p',(r.visits&&r.visits.patient_name)||'?'));
+  const days=Object.keys(m).sort(),BS={};
+  days.forEach(k=>{const x=m[k],o=BS[x.b]=BS[x.b]||{t:0,p:0};o.t+=x.t.length;o.p+=x.p.length});
+  return{a,b,ids,multi,m,days,BS,T:days.reduce((s,k)=>s+m[k].t.length,0),P:days.reduce((s,k)=>s+m[k].p.length,0)};
+}
+function names(a){const c={};a.forEach(n=>c[n]=(c[n]||0)+1);return Object.keys(c).map(n=>esc(n)+(c[n]>1?' ×'+c[n]:'')).join(', ')}
+async function buildReport(){
+  $('rptout').innerHTML='Loading…';
+  let R;try{R=RD=await reportData()}catch(e){$('rptout').textContent='Error: '+e.message;return}
+  const det=$('rdet').checked;
+  const rows=R.days.map(k=>{const x=R.m[k];return `<tr><td>${fmt(x.d)}</td>${R.multi?`<td class="l">${esc(x.b)}</td>`:''}<td>${x.t.length}</td><td>${x.p.length}</td>${det?`<td class="l">${x.t.length?'<b>Tests:</b> '+names(x.t):''}${x.t.length&&x.p.length?'<br>':''}${x.p.length?'<b>Printed:</b> '+names(x.p):''}</td>`:''}</tr>`}).join('');
+  const brLabel=R.ids?R.ids.map(id=>pressName(id)).join(', '):'All';
+  $('rptout').innerHTML=`<div style="margin-bottom:6px"><b>Period:</b> ${fmt(R.a)||'start'} to ${fmt(R.b)||'today'} · <b>Branch:</b> ${esc(brLabel)}</div><table class="t"><thead><tr><th>Date</th>${R.multi?'<th>Branch</th>':''}<th>Eye tests</th><th>Cards printed</th>${det?'<th>Patients</th>':''}</tr></thead><tbody>${rows||'<tr><td colspan="5">No data in this period.</td></tr>'}</tbody><tfoot><tr><th${R.multi?' colspan="2"':''}>Total</th><th>${R.T}</th><th>${R.P}</th>${det?'<th></th>':''}</tr></tfoot></table>`+(R.multi?`<h3 style="margin:16px 0 6px">Branch-wise total</h3><table class="t"><thead><tr><th>Branch</th><th>Eye tests</th><th>Cards printed</th></tr></thead><tbody>${Object.keys(R.BS).sort().map(b=>`<tr><td class="l">${esc(b)}</td><td>${R.BS[b].t}</td><td>${R.BS[b].p}</td></tr>`).join('')}</tbody></table>`:'');
+}
+['rfrom','rto','rbr','rdet'].forEach(i=>$(i).onchange=buildReport);
+$('rprint').onclick=async()=>{
+  await buildReport();
+  $('rptprint').innerHTML='<h2 style="margin:0 0 4px;font-family:Arial">DW PRES CARD – Summary Report</h2><div style="font:12px Arial;margin-bottom:8px">Generated: '+new Date().toLocaleString()+'</div>'+$('rptout').innerHTML;
+  document.body.classList.add('rp');
+  $('pgstyle').textContent='@media print{@page{size:A4;margin:12mm}html,body{width:auto!important;height:auto!important;overflow:visible!important}}';
+  setTimeout(()=>{print();document.body.classList.remove('rp');$('pgstyle').textContent='';$('rptprint').innerHTML=''},80);
+};
+$('rcsv').onclick=async()=>{
+  await buildReport();
+  const R=RD,q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const L=[['Date','Branch','Eye tests','Cards printed','Tests (names)','Printed (names)'].map(q).join(',')];
+  R.days.forEach(k=>{const x=R.m[k];L.push([fmt(x.d),x.b,x.t.length,x.p.length,x.t.join('; '),x.p.join('; ')].map(q).join(','))});
+  L.push(['Total','',R.T,R.P,'',''].map(q).join(','));
+  if(R.multi){L.push('');Object.keys(R.BS).sort().forEach(b=>L.push(['Branch total',b,R.BS[b].t,R.BS[b].p,'',''].map(q).join(',')))}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv'}));a.download='report-'+(R.a||'start')+'_to_'+(R.b||'today')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+
+/* ---------- import ---------- */
+$('igo').onclick=async()=>{
+  const f=$('ifile').files[0],out=$('imsg');
+  if(!f){out.textContent='Choose a backup file first.';return}
+  if(!me.canWrite||!me.branch){out.textContent='Your login cannot import records.';return}
+  const bid=me.branch.id,bn=pressName(bid);
+  let arr;try{arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0}catch(e){out.textContent='This is not a valid backup file.';return}
+  const rows=[],pr={},unmatched=new Set();
+  arr.forEach((o,i)=>{
+    const name=cleanName(o.name);if(!name)return;
+    const ik=bn+'-'+String(o.id||('i'+i));
+    const by=String(o.by||'').trim(),known=OPT.includes(by);
+    let rem=o.rem||'';
+    if(by&&!known){unmatched.add(by);rem=(rem?rem+' · ':'')+'By: '+by}
+    rows.push({branch_id:bid,branch:bn,import_key:ik,patient_name:name,age:String(o.age||''),
+      test_date:/^\d{4}-\d\d-\d\d$/.test(o.date||'')?o.date:ymd(new Date()),follow_up:o.follow||'',
+      mobile:normMobile(o.mobile)||null,rs:o.rs||'',rc:o.rc||'',ra:o.ra||'',rd:o.rd||'',rv:o.rv||'',
+      ls:o.ls||'',lc:o.lc||'',la:o.la||'',ld:o.ld||'',lv:o.lv||'',ipd:o.ipd||'',remarks:rem,
+      prescribed_by:known?by:null,rx_type:'new'});
+    if(Array.isArray(o.prints))pr[ik]=o.prints.map(s=>String(s).slice(0,10)).filter(s=>/^\d{4}-\d\d-\d\d$/.test(s));
+  });
+  let added=0,prints=0;out.textContent='Importing '+rows.length+' records…';
+  try{
+    for(let i=0;i<rows.length;i+=200){
+      const{data,error}=await sb.from('visits').upsert(rows.slice(i,i+200),{onConflict:'import_key',ignoreDuplicates:true}).select('id,import_key');
+      if(error)throw error;
+      added+=data.length;
+      const logs=[];data.forEach(d=>(pr[d.import_key]||[]).forEach(day=>logs.push({visit_id:d.id,branch_id:bid,printed_on:day})));
+      if(logs.length){const{error:e2}=await sb.from('print_log').insert(logs);if(e2)throw e2;prints+=logs.length}
+    }
+    out.style.color='#0a7a3d';
+    out.textContent=`Done: ${added} new records imported, ${rows.length-added} already existed${prints?`, ${prints} card prints added to reports`:''}.`+(unmatched.size?` Optometrist names not in the list (kept in remarks): ${[...unmatched].join(', ')}.`:'');
+    loadRecent();
+  }catch(e){out.style.color='#d6303f';out.textContent='Import stopped: '+e.message+' ('+added+' records imported before the error).'}
+};
+
+start();
+
+// ---- Login: branch, login ID, password ----
+let LOGIN_BRANCH=null;
+async function loadLoginBranches(){
+  const{data}=await sb.from('branches').select('id,code,name').eq('is_active',true).order('name');
+  $('lBranch').innerHTML='<option value="">— choose branch —</option>'+(data||[]).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');
+}
+loadLoginBranches();
+</script>
+</body>
+</html>
