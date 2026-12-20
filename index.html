@@ -86,6 +86,15 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 #menuList .mgSub{display:none;flex-direction:column;gap:6px;padding-left:12px}
 #menuList .mgSub.open{display:flex}
 #menuList .mgItem{padding:9px 12px!important;font-size:14px!important;border-radius:10px!important;opacity:.95}
+
+/* ---- Layout refinements (reviewed against The Optic Edge's clean panel and table style) ---- */
+:focus-visible{outline:2px solid #1565D8;outline-offset:2px}
+#content td,#content .num{font-variant-numeric:tabular-nums}
+.hCard{background:#fff!important;color:#1B2430!important;border:1px solid #E1E5EB;border-left:4px solid var(--c)!important;box-shadow:0 1px 3px rgba(0,0,0,.06)!important}
+.hCard small{color:#667085!important;opacity:1!important}
+.hCard b{color:#1B2430!important}
+#menuList button.on{box-shadow:inset 4px 0 0 #fff,0 4px 12px rgba(0,0,0,.25)!important;outline:none!important}
+#menuList .mgHead:focus-visible,#menuList button:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 </style></head><body><main>
 
 <section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
