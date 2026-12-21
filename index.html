@@ -53,11 +53,6 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
   .menuBtn{display:block;position:fixed;top:8px;left:8px;z-index:60}
 }
 
-#app>.bar{background:linear-gradient(170deg,#0f172a 0%,#1e1b4b 50%,#0c4a6e 100%)!important;background-size:200% 200%;animation:barShift 14s ease infinite alternate;color:#fff;border-right:0!important}
-@keyframes barShift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
-#app>.bar h1{color:#fff}
-#app>.bar button{color:#fff!important;border:0!important;box-shadow:0 4px 12px rgba(0,0,0,.25);font-weight:600}
-#app>.bar button.on{outline:3px solid rgba(255,255,255,.75);outline-offset:1px}
 #brandTop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 14px;border-bottom:1px solid rgba(255,255,255,.2)}
 #brandTop img{max-width:170px;max-height:90px;object-fit:contain;border-radius:8px;background:#fff;padding:4px}
 .bname{font:800 26px/1 system-ui,sans-serif;letter-spacing:.1em;color:#fff}
@@ -127,6 +122,10 @@ button.on{outline:none!important}
 #menuList .mgHead{background:transparent!important;color:var(--qb-mute)!important;font:600 12px var(--qb-font)!important;letter-spacing:.06em!important;text-transform:uppercase!important;padding:12px 12px 6px!important;box-shadow:none!important;border:0!important}
 #menuList .mgHead:hover{background:#F4F5F8!important}
 #menuList .mgItem{background:transparent!important;padding:8px 12px 8px 22px!important;font-size:14px!important}
+/* outranks any leftover #app>.bar button white-text rule */
+#app>.bar #menuList button{color:var(--qb-ink)!important;background:#fff!important}
+#app>.bar #menuList .mgHead{color:var(--qb-mute)!important;background:transparent!important}
+#app>.bar #menuList #logout{color:#B42318!important}
 #menuList .mgGroup,#menuList .mgSub{visibility:visible!important;opacity:1!important}
 #brandBottom{color:var(--qb-mute)!important;border-top:1px solid var(--qb-line)!important;background:#fff!important;padding:12px!important;font-size:12px!important}
 #content{padding:22px 26px!important}
