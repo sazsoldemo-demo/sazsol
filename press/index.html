@@ -66,6 +66,30 @@ body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed
 .hcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 44px/1 system-ui,sans-serif;letter-spacing:.08em;color:#1d4ed8;text-align:center}
 .htile{position:absolute;transform:translate(-50%,-50%);width:118px;height:56px;border:0;border-radius:16px;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
 .htile:hover{filter:brightness(1.12)}
+/* QuickBooks-style tint, overrides the blocks above */
+:root{--ink:#1F2A37;--red:#B42318;--bg:#F4F5F8;--card:#FFFFFF;--line:#E3E7ED;--ok:#067647;--blue:#0077C5}
+body{font:14px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:#FFFFFF;color:var(--ink);border:0;border-bottom:1px solid var(--line)}
+header small{color:#6B7280}
+section{box-shadow:0 1px 2px rgba(16,24,40,.05)}
+nav button{background:#FFFFFF;color:var(--ink);border-color:#C4CBD6}
+nav button:hover{background:#F4F5F8}
+nav button.on{background:var(--ink);color:#fff}
+table.rx th{background:#F7F8FA}
+table.rx td input:focus,.rx td input:focus{outline-color:var(--red);border-radius:4px}
+.lbox,.pcard{border-radius:8px}
+#card{border-radius:3px}
+button{border-radius:6px}
+button.p{background:#2CA01C;border-color:#2CA01C}
+button.p:hover{filter:brightness(.95)}
+button.s{background:var(--ink);border-color:var(--ink)}
+input,select{border-color:#C4CBD6;border-radius:6px}
+input:focus,select:focus{outline:2px solid #2CA01C;outline-offset:0}
+input:disabled,select:disabled{background:#F7F8FA}
+.ro{background:#FFF8E1;border-color:#E8D88A}
+.t th{background:#F7F8FA}
+.t td.chg{background:#FFF3C4}
+.rec:hover{background:#F4F5F8}
 </style>
 <style id="pgstyle"></style>
 </head>
@@ -131,7 +155,7 @@ body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed
    </div>
    <div class="btns">
     <button class="s" id="save">Save</button>
-    <button class="p" id="saveprint">Save &amp; Print card</button>
+    <button class="p" id="saveprint">Save & Print card</button>
     <button id="print">Print only</button>
     <button id="new">New</button>
     <button id="copy" hidden>New test (copy)</button>
@@ -189,7 +213,7 @@ body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed
   </div>
   <div id="rptout" class="scroll"></div>
   <div class="btns"><button class="s" id="rprint">Print report</button><button id="rcsv">Download CSV</button></div>
-  <p class="g" style="font-size:12px;margin:6px 0 0">Eye tests are counted by test date. Cards printed are counted only for Save &amp; Print card on a new record; Print only and reprints are not counted.</p>
+  <p class="g" style="font-size:12px;margin:6px 0 0">Eye tests are counted by test date. Cards printed are counted only for Save & Print card on a new record; Print only and reprints are not counted.</p>
  </section>
 </div>
 
@@ -222,7 +246,7 @@ const VERSION='2.0';
 
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
 let me=null,cur=null,ro=false,RECENT=[],HV={},BR=[],PM={},OPT=[],MODS=new Set(),ALLOWED=[],hb=null,RD=null,chan=null;
 const F=['name','age','date','follow','mobile','rs','rc','ra','rd','rv','ls','lc','la','ld','lv','ipd','rem','by'];
 const MAP={name:'patient_name',date:'test_date',follow:'follow_up',rem:'remarks',by:'prescribed_by'};
@@ -413,7 +437,7 @@ function fill(r){
     $('rxt').value=r.rx_type||'new';$('ref').value=r.press_ref||'';
     $('by').value=r.prescribed_by||'';
   }else{
-    $('date').value=ymd(new Date());$('by').value=lastBy();$('rxt').value='new';$('ref').value='Auto (on save)';
+    $('date').value=ymd(new Date());$('by').value=localStorage.getItem('dwLastBy')||'';$('rxt').value='new';$('ref').value='Auto (on save)';
   }
   cur=r?r.id:null;
   ro=!me.canWrite||(!!r&&me.role!=='admin'&&r.branch_id!==(me.branch?me.branch.id:null));
@@ -532,7 +556,7 @@ async function histSearch(){
     const n=arr.length,last=arr[n-1];
     const picks=n>=3?[arr[0],arr[n-2],arr[n-1]]:arr,lab=n>=3?['Oldest','Previous','Latest']:(n==2?['Oldest','Latest']:['Only visit']);
     const head='<tr><th></th>'+picks.map((v,i)=>`<th>${lab[i]}</th>`).join('')+'</tr>';
-    const body=CR.map((c,ri)=>'<tr><td class="l"><b>'+c[0]+'</b></td>'+picks.map((v,i)=>{const val=c[1](v)??'';const ch=ri>=3&&i>0&&val!==(c[1](picks[i-1])??'');return`<td class="${ch?'chg':''}">${esc(val)||'&nbsp;'}</td>`}).join('')+'</tr>').join('');
+    const body=CR.map((c,ri)=>'<tr><td class="l"><b>'+c[0]+'</b></td>'+picks.map((v,i)=>{const val=c[1](v)??'';const ch=ri>=3&&i>0&&val!==(c[1](picks[i-1])??'');return`<td class="${ch?'chg':''}">${esc(val)||' '}</td>`}).join('')+'</tr>').join('');
     const tl=[...arr].reverse().map(v=>{const mine=me.role==='admin'||v.branch_id===(me.branch?me.branch.id:null);return`<tr><td>${fmt(v.test_date)}</td><td>${esc(pressName(v.branch_id))}</td><td>${esc(v.rs||'-')} / ${esc(v.rc||'-')} × ${esc(v.ra||'-')}${v.rd?' add '+esc(v.rd):''} · ${esc(v.rv||'-')}</td><td>${esc(v.ls||'-')} / ${esc(v.lc||'-')} × ${esc(v.la||'-')}${v.ld?' add '+esc(v.ld):''} · ${esc(v.lv||'-')}</td><td>${esc(v.prescribed_by)}</td><td>${me.canWrite?'<span class="act"><button data-hopen="${v.id}">'+(mine?'Open':'View')+'</button><button data-hcopy="${v.id}">New test</button></span>':''}</td></tr>`}).join('');
     return `<div class="grp"><b style="font-size:16px">${esc(last.patient_name)}</b> <small class="g">· ${esc(showMobile(last.mobile))||'no mobile'} · ${n} visit${n>1?'s':''}</small>
     <div class="scroll" style="margin-top:8px"><table class="t"><thead>${head}</thead><tbody>${body}</tbody></table></div>
@@ -693,3 +717,8 @@ function pressHome(){
 </script>
 </body>
 </html>
+
+
+
+</file_content></file>
+</uploaded_files>
