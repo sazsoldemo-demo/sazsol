@@ -4,93 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DW Pres Card Online</title>
-<style>
-:root{--ink:#16302b;--red:#d6303f;--bg:#eef3f1;--card:#fff;--line:#c9d6d2}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:15px/1.4 "Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--ink);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600}
-header small{font-weight:400;opacity:.8}header button{padding:4px 12px}
-nav{display:flex;gap:4px;padding:10px 16px 0;max-width:1200px;margin:auto;flex-wrap:wrap}
-nav button{border-radius:6px 6px 0 0;border-bottom:0}nav button.on{background:var(--ink);color:#fff}
-main{padding:0 16px 16px;max-width:1200px;margin:auto}
-.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-@media(max-width:900px){.cols{grid-template-columns:1fr}}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:16px}
-h2{margin:0 0 10px;font-size:16px}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
-label{display:block;font-size:12px;color:#51655f;margin-bottom:2px}
-input,select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:5px;font:inherit;color:var(--ink);background:#fff}
-input:disabled,select:disabled{background:#f1f4f3}
-input:focus,select:focus{outline:2px solid var(--red);outline-offset:-1px}
-table.rx{width:100%;border-collapse:collapse;margin:6px 0 10px}
-.rx th,.rx td{border:1px solid var(--red);padding:3px;text-align:center}
-.rx th{font-size:12px;background:#fdecee}.rx td input{border:0;text-align:center;padding:6px 2px}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button{padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;font:inherit;cursor:pointer}
-button.p{background:var(--red);border-color:var(--red);color:#fff}button.s{background:var(--ink);color:#fff}
-#msg{font-size:13px;min-height:18px;margin-top:6px}
-.rec{display:flex;justify-content:space-between;gap:8px;padding:7px 6px;border-bottom:1px solid var(--line)}
-.rec:hover{background:#f3f8f6}.rec small,small.g{color:#51655f}
-.act{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.act button{padding:3px 9px;font-size:13px}
-.ro{background:#fff4d6;border:1px solid #e3c36a;border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:13px}
-.t{width:100%;border-collapse:collapse;font-size:13px}.t th,.t td{border:1px solid var(--line);padding:4px 6px;text-align:center}.t th{background:#f3f8f6}
-.t td:first-child,.t td.l{text-align:left}.t td.chg{background:#fff1a8;font-weight:700}
-.scroll{overflow:auto}
-.grp{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:12px}
-#login{display:flex;justify-content:center;padding:60px 16px}
-.lbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;width:320px}
-.lbox h1{margin:0 0 14px;font-size:20px}.lbox input{margin-bottom:10px}.lbox button{width:100%}
-.ov{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(22,48,43,.88);z-index:50}
-#lmsg,#bmsg{color:var(--red);font-size:13px;min-height:18px}
-.pcard{box-sizing:border-box;width:85.6mm;height:54mm;background:#fff;padding:3mm 4mm;color:#000;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
-.pcard .r{display:flex;gap:2mm;align-items:flex-end}
-.pcard .k{font:700 11px "Times New Roman",serif;color:#000;white-space:nowrap}
-.pcard .v{flex:1;border-bottom:.35mm solid #d6303f;font:700 11.5px Verdana,Tahoma,sans-serif;min-height:5mm;line-height:5mm;padding:0 1mm;white-space:nowrap;overflow:hidden;color:#000}
-.pcard .w3{flex:3}.pcard .w2{flex:2}
-.pcard table{width:100%;table-layout:fixed;border-collapse:collapse;border:.5mm solid #d6303f}
-.pcard td,.pcard th{border:.35mm solid #d6303f;text-align:center;padding:0;height:6mm;font:700 11.5px Verdana,Tahoma,sans-serif;color:#000;width:16.666%}
-.pcard th{font:700 10.5px "Times New Roman",serif}
-#card{border-radius:3.2mm;border:1px solid #888;box-shadow:0 4px 14px rgba(0,0,0,.25);position:relative}
-body.guide #card::after{content:"";position:absolute;inset:3mm;border:1px dashed #d6303f;border-radius:1.5mm;pointer-events:none}
-#cardwrap{display:flex;justify-content:center;margin-top:10px;overflow:auto}
-#cardprint,#rptprint,#gridtest{display:none}
-@media print{
- body.pc #app,body.pc #login,body.rp #app,body.rp #login{display:none!important}
- body.pc #cardprint{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
- body.rp #rptprint{display:block!important}
- body.rp .t th,body.rp .t td{border-color:#000}
- html,body{margin:0;padding:0;background:#fff}
-}
 
-.homewrap{position:relative;width:min(92vw,520px);height:min(92vw,520px);margin:24px auto}
-.hcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 44px/1 system-ui,sans-serif;letter-spacing:.08em;color:#1d4ed8;text-align:center}
-.htile{position:absolute;transform:translate(-50%,-50%);width:118px;height:56px;border:0;border-radius:16px;color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.2)}
-.htile:hover{filter:brightness(1.12)}
-/* QuickBooks-style tint, overrides the blocks above */
-:root{--ink:#1F2A37;--red:#B42318;--bg:#F4F5F8;--card:#FFFFFF;--line:#E3E7ED;--ok:#067647;--blue:#0077C5}
-body{font:14px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-header{background:#FFFFFF;color:var(--ink);border:0;border-bottom:1px solid var(--line)}
-header small{color:#6B7280}
-section{box-shadow:0 1px 2px rgba(16,24,40,.05)}
-nav button{background:#FFFFFF;color:var(--ink);border-color:#C4CBD6}
-nav button:hover{background:#F4F5F8}
-nav button.on{background:var(--ink);color:#fff}
-table.rx th{background:#F7F8FA}
-table.rx td input:focus,.rx td input:focus{outline-color:var(--red);border-radius:4px}
-.lbox,.pcard{border-radius:8px}
-#card{border-radius:3px}
-button{border-radius:6px}
-button.p{background:#2CA01C;border-color:#2CA01C}
-button.p:hover{filter:brightness(.95)}
-button.s{background:var(--ink);border-color:var(--ink)}
-input,select{border-color:#C4CBD6;border-radius:6px}
-input:focus,select:focus{outline:2px solid #2CA01C;outline-offset:0}
-input:disabled,select:disabled{background:#F7F8FA}
-.ro{background:#FFF8E1;border-color:#E8D88A}
-.t th{background:#F7F8FA}
-.t td.chg{background:#FFF3C4}
-.rec:hover{background:#F4F5F8}
-</style>
 <style id="pgstyle"></style>
 </head>
 <body class="guide">
@@ -155,7 +69,7 @@ input:disabled,select:disabled{background:#F7F8FA}
    </div>
    <div class="btns">
     <button class="s" id="save">Save</button>
-    <button class="p" id="saveprint">Save & Print card</button>
+    <button class="p" id="saveprint">Save &amp; Print card</button>
     <button id="print">Print only</button>
     <button id="new">New</button>
     <button id="copy" hidden>New test (copy)</button>
@@ -213,7 +127,7 @@ input:disabled,select:disabled{background:#F7F8FA}
   </div>
   <div id="rptout" class="scroll"></div>
   <div class="btns"><button class="s" id="rprint">Print report</button><button id="rcsv">Download CSV</button></div>
-  <p class="g" style="font-size:12px;margin:6px 0 0">Eye tests are counted by test date. Cards printed are counted only for Save & Print card on a new record; Print only and reprints are not counted.</p>
+  <p class="g" style="font-size:12px;margin:6px 0 0">Eye tests are counted by test date. Cards printed are counted only for Save &amp; Print card on a new record; Print only and reprints are not counted.</p>
  </section>
 </div>
 
@@ -246,7 +160,7 @@ const VERSION='2.0';
 
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&','<':'<','>':'>','"':'"'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let me=null,cur=null,ro=false,RECENT=[],HV={},BR=[],PM={},OPT=[],MODS=new Set(),ALLOWED=[],hb=null,RD=null,chan=null;
 const F=['name','age','date','follow','mobile','rs','rc','ra','rd','rv','ls','lc','la','ld','lv','ipd','rem','by'];
 const MAP={name:'patient_name',date:'test_date',follow:'follow_up',rem:'remarks',by:'prescribed_by'};
@@ -437,7 +351,7 @@ function fill(r){
     $('rxt').value=r.rx_type||'new';$('ref').value=r.press_ref||'';
     $('by').value=r.prescribed_by||'';
   }else{
-    $('date').value=ymd(new Date());$('by').value=localStorage.getItem('dwLastBy')||'';$('rxt').value='new';$('ref').value='Auto (on save)';
+    $('date').value=ymd(new Date());$('by').value=lastBy();$('rxt').value='new';$('ref').value='Auto (on save)';
   }
   cur=r?r.id:null;
   ro=!me.canWrite||(!!r&&me.role!=='admin'&&r.branch_id!==(me.branch?me.branch.id:null));
@@ -556,7 +470,7 @@ async function histSearch(){
     const n=arr.length,last=arr[n-1];
     const picks=n>=3?[arr[0],arr[n-2],arr[n-1]]:arr,lab=n>=3?['Oldest','Previous','Latest']:(n==2?['Oldest','Latest']:['Only visit']);
     const head='<tr><th></th>'+picks.map((v,i)=>`<th>${lab[i]}</th>`).join('')+'</tr>';
-    const body=CR.map((c,ri)=>'<tr><td class="l"><b>'+c[0]+'</b></td>'+picks.map((v,i)=>{const val=c[1](v)??'';const ch=ri>=3&&i>0&&val!==(c[1](picks[i-1])??'');return`<td class="${ch?'chg':''}">${esc(val)||' '}</td>`}).join('')+'</tr>').join('');
+    const body=CR.map((c,ri)=>'<tr><td class="l"><b>'+c[0]+'</b></td>'+picks.map((v,i)=>{const val=c[1](v)??'';const ch=ri>=3&&i>0&&val!==(c[1](picks[i-1])??'');return`<td class="${ch?'chg':''}">${esc(val)||'&nbsp;'}</td>`}).join('')+'</tr>').join('');
     const tl=[...arr].reverse().map(v=>{const mine=me.role==='admin'||v.branch_id===(me.branch?me.branch.id:null);return`<tr><td>${fmt(v.test_date)}</td><td>${esc(pressName(v.branch_id))}</td><td>${esc(v.rs||'-')} / ${esc(v.rc||'-')} × ${esc(v.ra||'-')}${v.rd?' add '+esc(v.rd):''} · ${esc(v.rv||'-')}</td><td>${esc(v.ls||'-')} / ${esc(v.lc||'-')} × ${esc(v.la||'-')}${v.ld?' add '+esc(v.ld):''} · ${esc(v.lv||'-')}</td><td>${esc(v.prescribed_by)}</td><td>${me.canWrite?'<span class="act"><button data-hopen="${v.id}">'+(mine?'Open':'View')+'</button><button data-hcopy="${v.id}">New test</button></span>':''}</td></tr>`}).join('');
     return `<div class="grp"><b style="font-size:16px">${esc(last.patient_name)}</b> <small class="g">· ${esc(showMobile(last.mobile))||'no mobile'} · ${n} visit${n>1?'s':''}</small>
     <div class="scroll" style="margin-top:8px"><table class="t"><thead>${head}</thead><tbody>${body}</tbody></table></div>
@@ -717,8 +631,3 @@ function pressHome(){
 </script>
 </body>
 </html>
-
-
-
-</file_content></file>
-</uploaded_files>
