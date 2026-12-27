@@ -50,8 +50,29 @@ async function loadBranches() {
 }
 loadBranches();
 
-// Put your existing sign-in code inside this handler
-document.getElementById('loginForm').addEventListener('submit', e => e.preventDefault());
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const $ = id => document.getElementById(id);
+  const msg = $('lmsg'), btn = $('lgo');
+  const id = $('lu').value.trim().toLowerCase();
+  btn.disabled = true;
+  msg.style.color = '#1F2A37';
+  msg.textContent = 'Signing in…';
+  try {
+    const { error } = await sb.auth.signInWithPassword({
+      email: id.includes('@') ? id : id + '@dwcard.invalid',
+      password: $('lp').value
+    });
+    if (error) throw error;
+    msg.style.color = '#207A14';
+    msg.textContent = 'Signed in. The sales screen is not connected to this page yet.';
+  } catch (err) {
+    msg.style.color = '#B42318';
+    msg.textContent = 'Could not log in: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
