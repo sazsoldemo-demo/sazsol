@@ -176,14 +176,10 @@ main{max-width:1280px}
 .dTile small{color:var(--mu);display:block}
 .dTile b{display:block;font-size:34px;margin-top:8px;font-variant-numeric:tabular-nums}
 .dTile.hi{background:#1d4ed8;color:#fff;border-color:#1d4ed8}.dTile.hi small{color:#dbe7ff}
-.dBars{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:14px}
-.dBars div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;color:var(--mu)}
-.dBars i{display:block;width:100%;background:#1d4ed8;border-radius:8px 8px 2px 2px;min-height:2px}
 .dRow{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;margin-top:10px}
 .dRow span:nth-child(2){height:8px;border-radius:8px;background:#e3ebfa;overflow:hidden}
 .dRow i{display:block;height:100%;background:#1d4ed8}
-@media(max-width:600px){#dock{position:static}#dock button{flex-basis:30%}.dBars{gap:3px}.dBars small{display:none}}
-@media(prefers-reduced-motion:reduce){#dock button,.dTile{transition:none}}
+@media(max-width:600px){#dock{position:static}#dock button{flex-basis:30%}@media(prefers-reduced-motion:reduce){#dock button,.dTile{transition:none}}
 @media print{#dock{display:none!important}body,.card,th,tr:hover td{background:#fff!important;color:#000!important}}
 </style></head><body><main>
 
@@ -3023,22 +3019,117 @@ refreshMenuGroups();
 dataHome=async function(){
   const w=$('homeWrap');w.className='';
   w.innerHTML='<p style="color:var(--mu)">Loading dashboard…</p>';
-  const day=back=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('en-CA')};
-  const now=today(),month=now.slice(0,8)+'01',from=day(13)<month?day(13):month;
+  const now=today(),month=now.slice(0,8)+'01',from=month;
   const ids=me.role==='admin'?null:me.role_name==='partial_admin'?me.allowed.map(b=>b.id):[me.branch_id];
   const{data,error}=await fetchAll(()=>{const q=db.from('sales').select('id,entry_date,branch_id,received,cash,card,ep,ac').gte('entry_date',from).lte('entry_date',now).order('id');return ids?q.in('branch_id',ids):q});
   if(error){w.innerHTML=`<p class="er">Could not load the dashboard: ${esc(error.message)}</p>`;return}
+  const{data:exp,error:expError}=await fetchAll(()=>{const q=db.from('expenses').select('id,entry_date,amount').gte('entry_date',from).lte('entry_date',now).order('id');return ids?q.in('branch_id',ids):q});
+  if(expError){w.innerHTML=`<p class="er">Could not load expenses: ${esc(expError.message)}</p>`;return}
   const total=(rows,f='received')=>rows.reduce((t,r)=>t+n(r[f]),0);
   const td=data.filter(r=>r.entry_date===now),mo=data.filter(r=>r.entry_date>=month);
   const tile=(label,val,cls='')=>`<div class="dTile ${cls}"><small>${label}</small><b>${val}</b></div>`;
-  const days=[...Array(14)].map((_,i)=>{const d=day(13-i);return{d,v:total(data.filter(r=>r.entry_date===d))}});
-  const max=Math.max(1,...days.map(x=>x.v));
   const bars=(list,top)=>list.map(([name,v])=>`<div class="dRow"><span>${esc(name)}</span><span><i style="width:${Math.max(0,v)/Math.max(1,top)*100}%"></i></span><span>${fmt(v)}</span></div>`).join('');
   const pay=[['Cash','cash'],['Card','card'],['E/P','ep'],['A/C','ac']].map(([l,f])=>[l,total(td,f)]);
   const byBranch=Object.values(branchInfo).filter(b=>!ids||ids.includes(b.id)).map(b=>[b.name,total(mo.filter(r=>r.branch_id===b.id))]).sort((a,b)=>b[1]-a[1]);
-  w.innerHTML=`<div class="dTiles">${tile('Received today',fmt(total(td)),'hi')}${tile('Entries today',td.length)}${tile('Received this month',fmt(total(mo)))}${tile('Entries this month',mo.length)}</div>`+
-    `<div class="card"><h2>Last 14 days</h2><div class="dBars">${days.map(x=>`<div title="${x.d}: ${fmt(x.v)}"><i style="height:${Math.max(0,x.v)/max*85}%"></i><small>${x.d.slice(8)}</small></div>`).join('')}</div></div>`+
+  w.innerHTML=`<div class="dTiles">${tile('Received today',fmt(total(td)),'hi')}${tile('Entries today',td.length)}${tile('Received this month',fmt(total(mo)))}${tile('Entries this month',mo.length)}${tile('Expenses today',fmt(total(exp.filter(r=>r.entry_date===now),'amount')))}${tile('Expenses this month',fmt(total(exp,'amount')))}</div>`+
     `<div class="dTiles" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Payments today</h2>${bars(pay,Math.max(...pay.map(x=>x[1])))}</div>`+
     `<div class="card"><h2>Branches this month</h2>${bars(byBranch,byBranch[0]?.[1])}</div></div>`;
 };
+// ---- Vendors (admin): bills received and payments made ----
+(function(){
+  const h=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const btn=document.createElement('button');btn.className='g';btn.id='tabVn';btn.textContent='Vendors';btn.hidden=true;
+  $('dock').insertBefore(btn,$('logout'));
+  const page=document.createElement('div');page.id='vendors';page.hidden=true;
+  const f=(label,id,extra='')=>`<div><label>${label}</label><input id="${id}" ${extra}></div>`;
+  const sel=(label,id,opts='')=>`<div><label>${label}</label><select id="${id}">${opts}</select></div>`;
+  page.innerHTML=`<div class="card"><h2>New vendor</h2><div class="grid">${f('Vendor name','vnName')}${f('Phone','vnPhone')}</div><br><button id="vnAdd">Add vendor</button> <span id="vnMsg"></span></div>
+  <div class="card"><h2>Bill received</h2><div class="grid">${sel('Vendor','vbVendor')}${sel('Branch','vbBranch')}${f('Bill number','vbNo')}${f('Bill date','vbDate','type="date"')}</div>
+    <div class="wrap" style="margin-top:12px"><table><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th><th></th></tr></thead><tbody id="vbRows"></tbody></table></div>
+    <p><button class="g" id="vbRow">Add item</button> Bill total: <span id="vbTotal">0</span></p><button id="vbSave">Save bill</button> <span id="vbMsg"></span></div>
+  <div class="card"><h2>Pay a vendor</h2><div class="grid">${sel('Vendor','vpVendor')}${f('Date','vpDate','type="date"')}${f('Amount','vpAmt','type="number" min="0" step="any"')}${sel('Method','vpMethod','<option>Cash</option><option>Bank</option><option>Cheque</option><option>E/P</option>')}${f('Note','vpNote')}</div><br><button id="vpSave">Save payment</button> <span id="vpMsg"></span></div>
+  <div class="card"><h2>Vendor balances</h2><div class="wrap" id="vnBal"></div></div>
+  <div class="card"><h2>Bills</h2><div class="wrap" id="vbList"></div></div>
+  <div class="card"><h2>Payments</h2><div class="wrap" id="vpList"></div></div>`;
+  $('content').appendChild(page);
+
+  const say=(id,error,ok='Saved ✔')=>{$(id).className=error?'er':'ok';$(id).textContent=error?error.message:ok};
+  const rows=()=>[...$('vbRows').children].map(tr=>{const[item,qty,rate]=[...tr.querySelectorAll('input')].map(i=>i.value.trim());return{item,qty:n(qty),rate:n(rate)}});
+  const lineAmt=r=>Math.round(r.qty*r.rate*100)/100;
+  const billTotal=()=>Math.round(rows().reduce((t,r)=>t+lineAmt(r),0)*100)/100;
+  function recalc(){rows().forEach((r,i)=>$('vbRows').children[i].children[3].textContent=fmt(lineAmt(r)));$('vbTotal').textContent=fmt(billTotal())}
+  function addRow(){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><input aria-label="Item"></td><td><input type="number" min="0" step="any" aria-label="Qty"></td><td><input type="number" min="0" step="any" aria-label="Rate"></td><td></td><td><button class="d" aria-label="Remove item">✕</button></td>';
+    tr.oninput=recalc;tr.querySelector('button').onclick=()=>{tr.remove();if(!$('vbRows').children.length)addRow();recalc()};
+    $('vbRows').appendChild(tr);
+  }
+  const table=(head,body)=>body.length?`<table><tr>${head.map(x=>`<th>${x}</th>`).join('')}</tr>${body.join('')}</table>`:'<p style="color:var(--mu)">Nothing recorded yet.</p>';
+  const del=(t,id)=>`<button class="d" data-t="${t}" data-id="${id}">Delete</button>`;
+
+  async function load(){
+    const get=(t,c)=>fetchAll(()=>db.from(t).select(c).order('id'));
+    const[v,b,p]=await Promise.all([get('vendors','id,name,phone'),get('vendor_bills','id,vendor_id,branch_id,bill_no,bill_date,items,amount'),get('vendor_payments','id,vendor_id,pay_date,amount,method,note')]);
+    const error=v.error||b.error||p.error;
+    if(error)return say('vnMsg',error);
+    const name=Object.fromEntries(v.data.map(x=>[x.id,x.name]));
+    const opts='<option value="">Select vendor</option>'+[...v.data].sort((a,c)=>a.name.localeCompare(c.name)).map(x=>`<option value="${x.id}">${h(x.name)}</option>`).join('');
+    ['vbVendor','vpVendor'].forEach(i=>{const keep=$(i).value;$(i).innerHTML=opts;$(i).value=keep});
+    const sum=(list,id)=>list.filter(x=>x.vendor_id===id).reduce((t,x)=>t+n(x.amount),0);
+    $('vnBal').innerHTML=table(['Vendor','Phone','Billed','Paid','Balance due'],v.data.map(x=>`<tr><td>${h(x.name)}</td><td>${h(x.phone)}</td><td>${fmt(sum(b.data,x.id))}</td><td>${fmt(sum(p.data,x.id))}</td><td>${fmt(sum(b.data,x.id)-sum(p.data,x.id))}</td></tr>`));
+    $('vbList').innerHTML=table(['Date','Vendor','Bill','Branch','Items','Amount',''],[...b.data].reverse().map(x=>`<tr><td>${x.bill_date}</td><td>${h(name[x.vendor_id])}</td><td>${h(x.bill_no)}</td><td>${h(branchInfo[x.branch_id]?.name||'Warehouse')}</td><td style="text-align:left">${(x.items||[]).map(i=>`${h(i.item)} × ${fmt(i.qty)} @ ${fmt(i.rate)}`).join('<br>')}</td><td>${fmt(x.amount)}</td><td>${del('vendor_bills',x.id)}</td></tr>`));
+    $('vpList').innerHTML=table(['Date','Vendor','Amount','Method','Note',''],[...p.data].reverse().map(x=>`<tr><td>${x.pay_date}</td><td>${h(name[x.vendor_id])}</td><td>${fmt(x.amount)}</td><td>${h(x.method)}</td><td>${h(x.note)}</td><td>${del('vendor_payments',x.id)}</td></tr>`));
+  }
+  page.addEventListener('click',async e=>{
+    const{t,id}=e.target.dataset;if(!t||!confirm('Delete this record permanently?'))return;
+    const{error}=await db.from(t).delete().eq('id',id);
+    if(error)alert(error.message);load();
+  });
+  // one save at a time, so a double click cannot record a payment twice
+  const once=(id,fn)=>$(id).onclick=async()=>{$(id).disabled=true;try{await fn()}finally{$(id).disabled=false}};
+  $('vbRow').onclick=addRow;
+  once('vnAdd',async()=>{
+    const name=$('vnName').value.trim();if(!name)return say('vnMsg',{message:'Enter the vendor name.'});
+    const{error}=await db.from('vendors').insert({name,phone:$('vnPhone').value.trim()||null});
+    say('vnMsg',error);if(!error){$('vnName').value=$('vnPhone').value='';await load()}
+  });
+  once('vbSave',async()=>{
+    const items=rows().filter(r=>r.item||r.qty||r.rate),vendor=+$('vbVendor').value,no=$('vbNo').value.trim(),date=$('vbDate').value;
+    if(!vendor||!no||!date)return say('vbMsg',{message:'Choose the vendor and enter the bill number and date.'});
+    if(!items.length||items.some(r=>!r.item||r.qty<=0||r.rate<0))return say('vbMsg',{message:'Each item needs a name, a quantity above 0 and a rate.'});
+    const{error}=await db.from('vendor_bills').insert({vendor_id:vendor,branch_id:+$('vbBranch').value||null,bill_no:no,bill_date:date,items,amount:billTotal()});
+    say('vbMsg',error);if(!error){$('vbNo').value='';$('vbRows').innerHTML='';addRow();recalc();await load()}
+  });
+  once('vpSave',async()=>{
+    const vendor=+$('vpVendor').value,amount=n($('vpAmt').value),date=$('vpDate').value;
+    if(!vendor||amount<=0||!date)return say('vpMsg',{message:'Choose the vendor, date and an amount above 0.'});
+    const{error}=await db.from('vendor_payments').insert({vendor_id:vendor,pay_date:date,amount,method:$('vpMethod').value,note:$('vpNote').value.trim()||null});
+    say('vpMsg',error);if(!error){$('vpAmt').value=$('vpNote').value='';await load()}
+  });
+
+  $('dock').addEventListener('click',e=>{if(e.target!==btn){page.hidden=true;btn.classList.remove('on')}});
+  btn.onclick=()=>{
+    ['home','entry','jobentry','report','sal','staff','comm','wa','msgs','imp','accounts','inventory'].forEach(i=>$(i).hidden=true);
+    $('dock').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));
+    page.hidden=false;
+    $('vbBranch').innerHTML='<option value="">Warehouse</option>'+Object.values(branchInfo).map(b=>`<option value="${b.id}">${h(b.name)}</option>`).join('');
+    if(!$('vbDate').value)$('vbDate').value=$('vpDate').value=today();
+    if(!$('vbRows').children.length)addRow();
+    load();
+  };
+  const openBase=openApp;
+  openApp=async function(){btn.hidden=me.role!=='admin';await openBase.apply(this,arguments)};
+
+  const homeBase=dataHome;
+  dataHome=async function(){
+    await homeBase();
+    const box=$('homeWrap').querySelector('.dTiles');
+    if(me.role!=='admin'||!box)return;
+    const now=today();
+    const{data,error}=await fetchAll(()=>db.from('vendor_payments').select('id,pay_date,amount').gte('pay_date',now.slice(0,8)+'01').lte('pay_date',now).order('id'));
+    box.querySelectorAll('.vnTile').forEach(x=>x.remove());
+    const sum=list=>error?'unavailable':fmt(list.reduce((t,r)=>t+n(r.amount),0));
+    box.insertAdjacentHTML('beforeend',[['Supplier payments today',(data||[]).filter(r=>r.pay_date===now)],['Supplier payments this month',data||[]]].map(([l,list])=>`<div class="dTile vnTile"><small>${l}</small><b>${sum(list)}</b></div>`).join(''));
+  };
+})();
 </script></main></body></html>
