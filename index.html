@@ -136,13 +136,20 @@ button.on{outline:none!important}
 .hHero{padding:18px 0 4px!important}
 .bname.big{background:none!important;-webkit-text-fill-color:initial!important;color:var(--qb-ink)!important;font-size:40px!important;letter-spacing:.06em!important}
 .hWelcome{font-size:15px!important;color:var(--qb-mute)!important}
+
+#login:not([hidden]){display:flex;flex-direction:column;gap:6px;max-width:360px;margin:60px auto!important;padding:28px!important}
+#login h1{font-size:22px;margin:0 0 12px}
+#login input,#login select{width:100%;height:44px;margin-bottom:10px}
+#login #loginBtn{width:100%;height:46px}
 </style></head><body><main>
 
-<section id="login" class="card" hidden style="max-width:360px;margin:60px auto">
-  <h1>Branch Sales — Login</h1><br>
-  <label>Branch</label><select id="lBranch" style="width:100%;padding:9px;margin-bottom:12px"></select><label>Login ID</label><input id="uname" autocapitalize="off" autocorrect="off" placeholder="e.g. demo"><br><br>
-  <label>Password</label><input id="pw" type="password"><br><br>
-  <button id="loginBtn">Login</button> <span id="loginErr" class="er"></span>
+<section id="login" class="card" hidden>
+  <h1>Branch Sales</h1>
+  <label for="lBranch">Branch</label><select id="lBranch"></select>
+  <label for="uname">Login ID</label><input id="uname" autocapitalize="off" autocorrect="off" autocomplete="username" placeholder="e.g. demo">
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <button id="loginBtn">Log in</button>
+  <span id="loginErr" class="er" role="alert"></span>
 </section>
 
 <section id="pick" class="card" hidden style="max-width:360px;margin:60px auto">
