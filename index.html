@@ -34,6 +34,24 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;back
   <input id="lp" type="password" autocomplete="current-password" required>
 
   <button id="lgo" type="submit">Log in</button>
+  <p id="lmsg" role="alert" style="color:#B42318;margin:12px 0 0"></p>
 </form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb = supabase.createClient('https://ksamnxmodrmrpuxeizej.supabase.co', 'sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB');
+
+async function loadBranches() {
+  const { data, error } = await sb.from('branches').select('id,name').eq('is_active', true).order('name');
+  const msg = document.getElementById('lmsg');
+  if (error) { msg.textContent = 'Could not load branches: ' + error.message; return; }
+  if (!data.length) { msg.textContent = 'No active branches are visible before login.'; return; }
+  const sel = document.getElementById('lBranch');
+  data.forEach(b => sel.add(new Option(b.name, b.id)));
+}
+loadBranches();
+
+// Put your existing sign-in code inside this handler
+document.getElementById('loginForm').addEventListener('submit', e => e.preventDefault());
+</script>
 </body>
 </html>
