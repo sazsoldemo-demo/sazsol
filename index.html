@@ -96,6 +96,7 @@ html { color-scheme: dark; }
 body {
   background: radial-gradient(circle at top right, #1a1a2e, #0a0a0c) fixed !important;
   color: #fff !important;
+  font: 14px/1.5 "Segoe UI", Roboto, sans-serif !important;
 }
 
 .card {
@@ -106,7 +107,7 @@ body {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
 }
 
-h1, h2 { color: #fff !important; }
+h1, h2 { color: #fff !important; margin-bottom: 16px !important; }
 
 input, select {
   background: rgba(0, 0, 0, 0.3) !important;
@@ -115,72 +116,18 @@ input, select {
   border-radius: 12px !important;
 }
 
-input:focus { border-color: var(--ac) !important; outline: none; }
-
 button {
   background: linear-gradient(135deg, #0077c5, #005599) !important;
   border-radius: 12px !important;
   color: #fff !important;
   border: 0 !important;
   font-weight: 600 !important;
+  transition: all 0.2s;
 }
 
+button:hover { filter: brightness(1.2); }
 button.g { background: rgba(255, 255, 255, 0.05) !important; border: 1px solid var(--bd) !important; }
 button.d { background: linear-gradient(135deg, #d6303f, #a0202d) !important; }
-</style></head><body><main>
-
-<section id="login" class="card" hidden>
-  <h1>Branch Sales</h1>
-  <label for="lBranch">Branch</label><select id="lBranch"></select>
-  <label for="uname">Login ID</label><input id="uname" autocapitalize="off" autocorrect="off" autocomplete="username" placeholder="e.g. demo">
-  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
-  <button id="loginBtn">Log in</button>
-  <span id="loginErr" class="er" role="alert"></span>
-</section>
-
-<section id="pick" class="card" hidden style="max-width:360px;margin:60px auto">
-  <h1>Choose your branch</h1><br>
-  <label>Branch for this session</label><select id="pickSel"></select><br><br>
-  <button id="pickGo">Continue</button> <span id="pickMsg" class="er"></span>
-</section>
-
-<section id="app" hidden>
-  <div class="bar noprint"><h1 id="who"></h1>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="g" id="tabH">Home</button> <button class="g" id="tabE">Entry</button><button class="g" id="tabJ">Job Entry</button><button class="g" id="tabR">Reports</button><button class="g" id="tabS">Salesmen</button><button class="g" id="tabT">Staff</button><button class="g" id="tabC">Commission</button><button class="g" id="tabW">WhatsApp</button><button class="g" id="tabM">Send Msg</button><button class="g" id="tabI">Import</button><button class="g" id="tabV">Inventory</button><button class="g" id="tabA" hidden>Accounts</button> <button class="g" id="logout">Logout</button> <button class="g" onclick="location.href='/press/'">Press</button></div>
-  </div>
-
-  <div id="home" hidden><div class="homewrap" id="homeWrap"></div></div>
-  <div id="entry">
-    <div class="card"><h2>New entry</h2>
-      <div class="grid">
-        <div><label>Date</label><input id="date" type="date"></div>
-        <div><label>Branch</label><select id="branch"></select></div>
-        
-        <div><label id="jobLbl">Job number</label><input id="job"></div>
-        <div><label>Salesman</label><select id="sm"></select></div>
-        <div><label>Customer name</label><input id="cname"></div>
-        <div><label>Press card ref (optional)</label><input id="pref" placeholder="WAH00001"></div>
-        <div><label>Customer WhatsApp #</label><input id="cphone" placeholder="03xx-xxxxxxx"></div>
-        <div><label>Total amount (negative = refund)</label><input id="total" type="number" step="any"></div>
-        <div><label>Adv amount</label><input id="adv" type="number" step="any"></div>
-        <div><label>Bal amount</label><input id="bal" type="number" step="any"></div>
-        <div><label>Cash</label><input id="cash" type="number" step="any" class="p"></div>
-        <div><label>Card</label><input id="card" type="number" step="any" class="p"></div>
-        <div><label>Card machine #</label><input id="cardmachine" placeholder="e.g. 072"></div>
-        <div><label>E/P</label><input id="ep" type="number" step="any" class="p"></div>
-        <div><label>A/C</label><input id="ac" type="number" step="any" class="p"></div>
-      </div>
-      <p id="jobInfo" hidden style="margin:10px 0 0;font-size:13px"></p>
-      <p id="prefInfo" hidden style="margin:10px 0 0;font-size:13px"></p><br>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button id="save">Save entry</button><button class="g" id="cancelEdit" hidden>Cancel edit</button><span id="chk"></span><span id="msg"></span></div>
-      <div id="waAfter" hidden style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="g" id="waGreetBtn">📩 1. Greeting</button>
-        <button class="g" id="waReadyBtn">📩 2. Order ready</button>
-        <button class="g" id="waThanksBtn">📩 3. Thank you (after delivery)</button>
-      </div>
-    </div>
-    <div class="card"><h2>Find an entry</h2>
-      <p style="color:var(--mu);font-size:13px;margin:0 0 8px">Search all dates for the selected branch by customer name, job/book number, or phone.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <input id="esTerm" placeholder="Name or job number" style="flex:1;min-width:200px">
         <button class="g" id="esRun">Search</button><button class="g" id="esClear" hidden>Clear</button><span id="esMsg"></span>
