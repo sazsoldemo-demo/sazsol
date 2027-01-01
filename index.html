@@ -1,251 +1,117 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Branch Sales Entry</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<style>
-:root {
-  --bg: #0f172a;
-  --glass: rgba(255, 255, 255, 0.05);
-  --glass-hover: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --tx: #f8fafc;
-  --mu: #94a3b8;
-  --ac-blue: #3b82f6;
-  --ac-red: #ef4444;
-  --ok: #22c55e;
-  --er: #ef4444;
-}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Branch Sales Entry</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <style>
+        :root {
+            --bg: #000000;
+            --glass: rgba(255, 255, 255, 0.08);
+            --border: rgba(255, 255, 255, 0.15);
+            --text: #ffffff;
+            --blue: #007bff;
+            --red: #dc3545;
+        }
+        body { margin: 0; font-family: sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
+        .card { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; backdrop-filter: blur(10px); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        input, select, button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: #fff; margin-top: 5px; }
+        button { background: var(--blue); border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { filter: brightness(1.2); }
+        button.red { background: var(--red); }
+        #dock { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .nav-btn { width: auto !important; padding: 10px 20px !important; }
+        .nav-btn.active { outline: 2px solid #fff; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    </style>
+</head>
+<body>
 
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font: 14px/1.5 system-ui, sans-serif;
-  background: var(--bg);
-  background-image:
-    radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.2) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(239, 68, 68, 0.15) 0%, transparent 40%),
-    linear-gradient(135deg, #020617 0%, #0f172a 100%);
-  color: var(--tx);
-  min-height: 100vh;
-  background-attachment: fixed;
-}
-
-main { max-width: 1200px; margin: 0 auto; padding: 20px; }
-
-.card {
-  background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 24px;
-  margin-bottom: 24px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-}
-
-h1, h2 { margin: 0 0 16px; font-weight: 700; color: #fff; }
-h2 { font-size: 18px; color: var(--ac-blue); }
-
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-label { display: block; font-size: 11px; font-weight: 600; color: var(--mu); margin-bottom: 4px; text-transform: uppercase; }
-
-input, select, button {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.3);
-  color: #fff;
-  font: inherit;
-}
-
-input:focus, select:focus { outline: 2px solid var(--ac-blue); outline-offset: 1px; background: rgba(0, 0, 0, 0.5); }
-
-button {
-  background: var(--ac-blue);
-  color: #fff;
-  border: 0;
-  font-weight: 600;
-  cursor: pointer;
-  width: auto;
-  padding: 10px 20px;
-}
-
-button:hover { filter: brightness(1.1); }
-button.g { background: var(--glass); border: 1px solid var(--glass-border); }
-button.d { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--ac-red); color: var(--ac-red); }
-button.on { background: var(--ac-red) !important; border-color: var(--ac-red); }
-button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--glass-border); }
-th { color: var(--mu); text-transform: uppercase; font-size: 11px; }
-.wrap { overflow-x: auto; border: 1px solid var(--glass-border); border-radius: 8px; background: rgba(0, 0, 0, 0.2); }
-
-#dock {
-  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; padding: 12px;
-  background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 16px;
-  position: sticky; top: 10px; z-index: 100;
-}
-#dock button { flex: 1 0 auto; min-width: 90px; padding: 8px; font-size: 12px; }
-
-.dTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.dTile { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px; }
-.dTile small { color: var(--mu); text-transform: uppercase; font-size: 10px; }
-.dTile b { display: block; font-size: 32px; margin-top: 8px; }
-
-.ok { color: var(--ok) !important; }
-.er { color: var(--er) !important; }
-[hidden] { display: none !important; }
-</style></head><body><main>
-
-<section id="login" hidden>
-  <div class="card" style="max-width:380px; margin: 15vh auto;">
-    <h1>Branch Entry</h1>
-    <label>Branch</label><select id="lBranch"></select>
-    <label>Login ID</label><input id="uname" placeholder="Enter ID">
-    <label>Password</label><input id="pw" type="password" placeholder="••••">
-    <button id="loginBtn" style="width:100%; margin-top:10px">Sign In</button>
-    <div id="loginErr" class="er" style="margin-top:10px; font-size:12px"></div>
-  </div>
-</section>
-
-<section id="pick" class="card" hidden style="max-width:380px; margin: 15vh auto; text-align:center;">
-  <h1>Select Branch</h1>
-  <select id="pickSel"></select><br><br>
-  <button id="pickGo" style="width:100%">Continue</button>
-  <div id="pickMsg" class="er" style="margin-top:10px"></div>
-</section>
-
-<section id="app" hidden>
-  <div id="dock" class="noprint">
-    <div style="font-weight:900; color:#fff; padding:0 10px; align-self:center">DW DATA</div>
-    <button class="g" id="tabH">Home</button>
-    <button class="g" id="tabE">Entry</button>
-    <button class="g" id="tabJ">Job Entry</button>
-    <button class="g" id="tabR">Reports</button>
-    <button class="g" id="tabV">Inventory</button>
-    <button class="d" id="logout" style="margin-left:auto">Exit</button>
-  </div>
-
-  <div id="home" hidden>
-    <div class="card" style="text-align:center">
-      <h1 id="whoDisplay"></h1>
-      <div class="dTiles" id="homeDash"></div>
+<div id="login-sec">
+    <div class="card" style="max-width: 400px; margin: 10vh auto;">
+        <h1>Branch Login</h1>
+        <label>Branch</label><select id="lBranch"></select>
+        <label>Login ID</label><input id="uname" placeholder="ID">
+        <label>Password</label><input id="pw" type="password" placeholder="Password">
+        <button id="loginBtn" style="margin-top: 20px;">Sign In</button>
+        <p id="lErr" style="color: var(--red);"></p>
     </div>
-  </div>
+</div>
 
-  <div id="entry" hidden>
-    <div class="card">
-      <h2>Transaction</h2>
-      <div class="grid">
-        <div><label>Date</label><input id="date" type="date"></div>
-        <div><label>Branch</label><select id="branch"></select></div>
-        <div><label>Job #</label><input id="job"></div>
-        <div><label>Salesman</label><select id="sm"></select></div>
-        <div><label>Customer</label><input id="cname"></div>
-        <div><label>WhatsApp</label><input id="cphone"></div>
-        <div><label>Total</label><input id="total" type="number"></div>
-        <div><label>Adv</label><input id="adv" type="number"></div>
-        <div><label>Bal</label><input id="bal" type="number"></div>
-        <div><label>Cash</label><input id="cash" type="number" class="p"></div>
-        <div><label>Card</label><input id="card" type="number" class="p"></div>
-      </div>
-      <br><button id="save">Save Entry</button> <span id="chk"></span> <span id="msg"></span>
+<div id="pick-sec" hidden class="card" style="max-width: 400px; margin: 10vh auto;">
+    <h1>Select Branch</h1>
+    <select id="pickSel"></select>
+    <button id="pickGo" style="margin-top: 20px;">Confirm</button>
+</div>
+
+<div id="app-sec" hidden>
+    <div id="dock">
+        <button class="nav-btn" onclick="tab('H')">Home</button>
+        <button class="nav-btn" onclick="tab('E')">Entry</button>
+        <button class="nav-btn" onclick="tab('J')">Job Entry</button>
+        <button class="nav-btn" onclick="tab('R')">Reports</button>
+        <button class="nav-btn" onclick="tab('V')">Inventory</button>
+        <button class="nav-btn red" onclick="logout()">Logout</button>
     </div>
-    <div class="card"><h2>Ledger</h2><div class="wrap" id="list"></div></div>
-  </div>
 
-  <div id="jobentry" hidden><div class="card"><h2>Job Items</h2><div class="wrap" id="jeList"></div></div></div>
-  <div id="report" hidden><div class="card"><h2>Reports</h2><div id="out"></div></div></div>
-  <div id="inventory" hidden><div class="card"><h2>Inventory</h2><div class="wrap" id="ivStockList"></div></div></div>
-</section>
+    <div id="home-view" class="card">
+        <h2 id="welcome"></h2>
+        <div id="stats" class="grid"></div>
+    </div>
 
-</main>
+    <div id="entry-view" hidden class="card">
+        <h2>New Entry</h2>
+        <div class="grid">
+            <input id="date" type="date">
+            <input id="job" placeholder="Job #">
+            <input id="cname" placeholder="Customer">
+            <input id="total" type="number" placeholder="Total Amount">
+            <input id="adv" type="number" placeholder="Adv">
+        </div>
+        <button id="saveBtn" style="margin-top: 15px;">Save Transaction</button>
+        <div id="list-out"></div>
+    </div>
+</div>
 
 <script>
-const SUPABASE_URL='https://ksamnxmodrmrpuxeizej.supabase.co', SUPABASE_KEY='sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB';
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
+const db = supabase.createClient('https://ksamnxmodrmrpuxeizej.supabase.co', 'sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB');
 const $ = id => document.getElementById(id);
-const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const n = v => Number(v) || 0;
-const fmt = v => n(v).toLocaleString('en-PK', { maximumFractionDigits: 2 });
-const today = () => new Date().toLocaleDateString('en-CA');
 
-let me;
-
-const show = id => {
-  $('login').hidden=id!=='login';
-  $('pick').hidden=id!=='pick';
-  $('app').hidden=id!=='app';
-};
-
-const tab = t => {
-  ['home','entry','jobentry','report','inventory'].forEach(id => { if($(id)) $(id).hidden = !id.startsWith(t==='H'?'home':t==='E'?'entry':t==='J'?'jobentry':t==='R'?'report':t==='V'?'inventory':'xxxx'); });
-  ['H','E','J','R','V'].forEach(x => { if($('tab'+x)) $('tab'+x).classList.toggle('on', t===x); });
-  if(t==='H') dataHome();
-};
+async function init() {
+    const { data: { session } } = await db.auth.getSession();
+    const { data: br } = await db.from('branches').select('id,name').eq('is_active', true);
+    if(br) $('lBranch').innerHTML = br.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+    if(session) start(session.user);
+}
 
 $('loginBtn').onclick = async () => {
-  const er = $('loginErr'); er.textContent = '';
-  const id = $('uname').value.trim().toLowerCase(), pw = $('pw').value;
-  if(!id || !pw) return er.textContent = 'Enter ID and Password.';
-  const { data, error } = await db.auth.signInWithPassword({ email: id.includes('@')?id:id+'@demo.invalid', password: pw });
-  if(error) return er.textContent = 'Invalid login.';
-  start(data.user);
+    const id = $('uname').value.trim();
+    const { data, error } = await db.auth.signInWithPassword({
+        email: id.includes('@') ? id : id + '@demo.invalid',
+        password: $('pw').value
+    });
+    if(error) $('lErr').textContent = 'Invalid credentials.';
+    else start(data.user);
 };
 
-async function start(user) {
-  const { data: a } = await db.from('user_access').select('full_name,role,is_active').eq('user_id', user.id).maybeSingle();
-  if(!a || !a.is_active) return db.auth.signOut();
-
-  const br = (await db.from('branches').select('id,name').eq('is_active', true).order('id')).data || [];
-  me = { user_id: user.id, full_name: a.full_name, role: a.role, branches: br };
-
-  if(me.role === 'admin') {
-    me.branch_id = br[0]?.id;
-    openApp();
-  } else {
-    $('pickSel').innerHTML = br.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-    show('pick');
-  }
+function start(user) {
+    $('login-sec').hidden = true;
+    $('app-sec').hidden = false;
+    tab('H');
 }
 
-$('pickGo').onclick = () => { me.branch_id = +$('pickSel').value; openApp(); };
-
-function openApp() {
-  $('whoDisplay').textContent = me.full_name;
-  $('branch').innerHTML = me.branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-  $('branch').value = me.branch_id;
-  show('app'); tab('H');
-  $('date').value = today();
-  loadList();
+function tab(t) {
+    $('home-view').hidden = (t !== 'H');
+    $('entry-view').hidden = (t !== 'E');
+    // ... rest of tabs
 }
 
-async function dataHome() {
-  const { data } = await db.from('sales').select('total_amount').eq('branch_id', me.branch_id).eq('entry_date', today());
-  const total = (data || []).reduce((s, r) => s + n(r.total_amount), 0);
-  $('homeDash').innerHTML = `<div class="dTile"><small>Today</small><b>Rs ${fmt(total)}</b></div><div class="dTile"><small>Count</small><b>${(data || []).length}</b></div>`;
-}
+function logout() { db.auth.signOut(); location.reload(); }
 
-async function loadList() {
-  const { data } = await db.from('sales').select('job_no,total_amount,customer_name').eq('branch_id', me.branch_id).eq('entry_date', $('date').value).limit(50);
-  if(!data || !data.length) return $('list').innerHTML = '<p style="padding:20px; color:var(--mu)">No data.</p>';
-  $('list').innerHTML = `<table><tr><th>Job #</th><th>Customer</th><th>Total</th></tr>${data.map(r => `<tr><td>${esc(r.job_no)}</td><td>${esc(r.customer_name)}</td><td>${fmt(r.total_amount)}</td></tr>`).join('')}</table>`;
-}
-
-$('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
-
-// INIT
-(async () => {
-  const { data: { session } } = await db.auth.getSession();
-  const { data: br } = await db.from('branches').select('id,name').eq('is_active', true).order('id');
-  if(br) $('lBranch').innerHTML = br.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-  session ? start(session.user) : show('login');
-})();
-
+init();
 </script>
-</body></html>
+</body>
+</html>
