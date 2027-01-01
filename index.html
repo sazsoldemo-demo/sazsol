@@ -4,114 +4,283 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Branch Sales Entry</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <style>
         :root {
-            --bg: #000000;
-            --glass: rgba(255, 255, 255, 0.08);
-            --border: rgba(255, 255, 255, 0.15);
-            --text: #ffffff;
-            --blue: #007bff;
-            --red: #dc3545;
+            --bg: #090d16;
+            --card: rgba(30, 41, 59, 0.7);
+            --tx: #f8fafc;
+            --mu: #94a3b8;
+            --bd: rgba(255, 255, 255, 0.1);
+            --ac-blue: #3b82f6;
+            --ac-red: #ef4444;
+            --ok: #22c55e;
+            --er: #ef4444;
         }
-        body { margin: 0; font-family: sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-        .card { background: var(--glass); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; backdrop-filter: blur(10px); }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        input, select, button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: #fff; margin-top: 5px; }
-        button { background: var(--blue); border: none; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        button:hover { filter: brightness(1.2); }
-        button.red { background: var(--red); }
-        #dock { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-        .nav-btn { width: auto !important; padding: 10px 20px !important; }
-        .nav-btn.active { outline: 2px solid #fff; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
+        *{box-sizing:border-box}
+        body{margin:0;font:14px system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;
+             background-image:radial-gradient(circle at 10% 20%, rgba(59,130,246,0.12) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(239,68,68,0.1) 0%, transparent 40%);
+             background-attachment:fixed;}
+        main{max-width:1200px;margin:0 auto;padding:20px;}
+        .card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 8px 32px 0 rgba(0,0,0,0.37);}
+        h1,h2{margin:0 0 14px;color:#fff;font-weight:700;}
+        h1{font-size:22px;}h2{font-size:16px;color:var(--ac-blue);border-bottom:1px solid var(--bd);padding-bottom:8px;}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;}
+        label{display:block;font-size:11px;font-weight:600;color:var(--mu);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+        input,select,button{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:rgba(0,0,0,0.25);color:var(--tx);font:inherit;}
+        input:focus,select:focus{outline:none;border-color:var(--ac-blue);background:rgba(0,0,0,0.4);box-shadow:0 0 0 3px rgba(59,130,246,0.15);}
+        button{background:var(--ac-blue);color:#fff;border:0;font-weight:600;cursor:pointer;width:auto;padding:10px 18px;transition:all 0.2s;}
+        button:hover{filter:brightness(1.1);transform:translateY(-1px);}
+        button.g{background:rgba(255,255,255,0.05);border:1px solid var(--bd);color:var(--tx);}
+        button.g:hover{background:rgba(255,255,255,0.1);}
+        button.d{background:rgba(239,68,68,0.2);border:1px solid var(--ac-red);color:var(--ac-red);}
+        button.d:hover{background:var(--ac-red);color:#fff;}
+        button:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+        button.on{background:var(--ac-red)!important;box-shadow:0 4px 12px rgba(239,68,68,0.3);}
+        table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;}
+        th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);}
+        th{background:rgba(255,255,255,0.03);color:var(--mu);text-transform:uppercase;font-size:11px;letter-spacing:0.05em;}
+        tr:hover td{background:rgba(255,255,255,0.02);}
+        .wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:rgba(0,0,0,0.15);}
+        .ok{color:var(--ok)!50}.er{color:var(--er)!important}[hidden]{display:none!important}
+
+        /* Navigation Dock */
+        #dock {
+            display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;padding:10px;
+            background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--bd);border-radius:16px;
+            position:sticky;top:10px;z-index:100;align-items:center;
+        }
+        #dock .bname{font-weight:900;color:#fff;font-size:15px;letter-spacing:0.08em;margin-right:10px;padding:0 8px;}
+        #dock button{flex:1 0 auto;min-width:90px;padding:8px 12px;font-size:13px;border-radius:8px;}
+
+        /* Dashboard Tiles */
+        .dTiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 15px; }
+        .dTile { background: rgba(0,0,0,0.2); border: 1px solid var(--bd); border-radius: 14px; padding: 20px; }
+        .dTile small { color: var(--mu); text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; }
+        .dTile b { display: block; font-size: 32px; margin-top: 6px; color: #fff; font-variant-numeric: tabular-nums; }
+
+        /* Login / Pick Screens */
+        #login, #pick { max-width: 400px; margin: 15vh auto; text-align: center; }
+        #login h1, #pick h1 { font-size: 26px; background: linear-gradient(to right, var(--ac-blue), var(--ac-red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        #login input, #login select { margin-bottom: 16px; height: 44px; }
+        #login button, #pick button { width: 100%; height: 44px; margin-top: 10px; }
     </style>
 </head>
 <body>
+<main>
 
-<div id="login-sec">
-    <div class="card" style="max-width: 400px; margin: 10vh auto;">
-        <h1>Branch Login</h1>
-        <label>Branch</label><select id="lBranch"></select>
-        <label>Login ID</label><input id="uname" placeholder="ID">
-        <label>Password</label><input id="pw" type="password" placeholder="Password">
-        <button id="loginBtn" style="margin-top: 20px;">Sign In</button>
-        <p id="lErr" style="color: var(--red);"></p>
-    </div>
-</div>
+<section id="login" class="card" hidden>
+    <h1>Branch Sales Portal</h1>
+    <p style="color:var(--mu); font-size:13px; margin-bottom:20px">Secure Enterprise Authentication</p>
+    <label>Branch</label><select id="lBranch"></select>
+    <label>Login ID</label><input id="uname" autocapitalize="off" placeholder="e.g. demo">
+    <label>Password</label><input id="pw" type="password" placeholder="••••••••">
+    <button id="loginBtn">Sign In</button>
+    <div id="loginErr" class="er" style="margin-top:12px; font-size:12px"></div>
+</section>
 
-<div id="pick-sec" hidden class="card" style="max-width: 400px; margin: 10vh auto;">
+<section id="pick" class="card" hidden>
     <h1>Select Branch</h1>
-    <select id="pickSel"></select>
-    <button id="pickGo" style="margin-top: 20px;">Confirm</button>
-</div>
+    <p style="color:var(--mu); font-size:13px; margin-bottom:20px">Choose active location for this session</p>
+    <label>Branch</label><select id="pickSel"></select><br><br>
+    <button id="pickGo">Continue</button>
+    <div id="pickMsg" class="er" style="margin-top:12px"></div>
+</section>
 
-<div id="app-sec" hidden>
-    <div id="dock">
-        <button class="nav-btn" onclick="tab('H')">Home</button>
-        <button class="nav-btn" onclick="tab('E')">Entry</button>
-        <button class="nav-btn" onclick="tab('J')">Job Entry</button>
-        <button class="nav-btn" onclick="tab('R')">Reports</button>
-        <button class="nav-btn" onclick="tab('V')">Inventory</button>
-        <button class="nav-btn red" onclick="logout()">Logout</button>
+<section id="app" hidden>
+    <div id="dock" class="noprint">
+        <div class="bname">DW DATA</div>
+        <button class="g" id="tabH" onclick="tab('H')">Home</button>
+        <button class="g" id="tabE" onclick="tab('E')">Entry</button>
+        <button class="g" id="tabJ" onclick="tab('J')">Job Entry</button>
+        <button class="g" id="tabR" onclick="tab('R')">Reports</button>
+        <button class="g" id="tabV" onclick="tab('V')">Inventory</button>
+        <button class="d" id="logout" onclick="logout()" style="margin-left:auto">Logout</button>
     </div>
 
-    <div id="home-view" class="card">
-        <h2 id="welcome"></h2>
-        <div id="stats" class="grid"></div>
-    </div>
-
-    <div id="entry-view" hidden class="card">
-        <h2>New Entry</h2>
-        <div class="grid">
-            <input id="date" type="date">
-            <input id="job" placeholder="Job #">
-            <input id="cname" placeholder="Customer">
-            <input id="total" type="number" placeholder="Total Amount">
-            <input id="adv" type="number" placeholder="Adv">
+    <!-- Home Tab -->
+    <div id="home" hidden>
+        <div class="card" style="text-align:center; padding:40px;">
+            <h1 id="whoDisplay" style="font-size:32px; margin-bottom:8px"></h1>
+            <p style="color:var(--mu)">Branch Operations Dashboard</p>
+            <div class="dTiles" id="homeDash"></div>
         </div>
-        <button id="saveBtn" style="margin-top: 15px;">Save Transaction</button>
-        <div id="list-out"></div>
     </div>
-</div>
+
+    <!-- Entry Tab -->
+    <div id="entry" hidden>
+        <div class="card">
+            <h2>New Transaction Entry</h2>
+            <div class="grid">
+                <div><label>Date</label><input id="date" type="date"></div>
+                <div><label>Branch</label><select id="branch"></select></div>
+                <div><label>Job #</label><input id="job"></div>
+                <div><label>Salesman</label><select id="sm"></select></div>
+                <div><label>Customer</label><input id="cname"></div>
+                <div><label>WhatsApp</label><input id="cphone" placeholder="03xx-xxxxxxx"></div>
+                <div><label>Total Amount</label><input id="total" type="number" step="any"></div>
+                <div><label>Advance</label><input id="adv" type="number" step="any"></div>
+                <div><label>Balance</label><input id="bal" type="number" step="any"></div>
+                <div><label>Cash</label><input id="cash" type="number" step="any" class="p"></div>
+                <div><label>Card</label><input id="card" type="number" step="any" class="p"></div>
+            </div>
+            <br>
+            <div style="display:flex;gap:12px;align-items:center">
+                <button id="save">Save Transaction</button>
+                <span id="chk"></span> <span id="msg"></span>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Today's Ledger</h2>
+            <div class="wrap" id="list"></div>
+        </div>
+    </div>
+
+    <div id="jobentry" hidden><div class="card"><h2>Job Entry</h2><p style="color:var(--mu)">Itemized billing module.</p></div></div>
+    <div id="report" hidden><div class="card"><h2>Reports</h2><p style="color:var(--mu)">Branch intelligence reports.</p></div></div>
+    <div id="inventory" hidden><div class="card"><h2>Inventory</h2><p style="color:var(--mu)">Stock control module.</p></div></div>
+</section>
+
+</main>
 
 <script>
-const db = supabase.createClient('https://ksamnxmodrmrpuxeizej.supabase.co', 'sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB');
+const SUPABASE_URL='https://ksamnxmodrmrpuxeizej.supabase.co', SUPABASE_KEY='sb_publishable_kS-t-mlGlRSOF9p842PhMg_bZ5OoeeB';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const $ = id => document.getElementById(id);
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const n = v => Number(v) || 0;
+const fmt = v => n(v).toLocaleString('en-PK', { maximumFractionDigits: 2 });
+const today = () => new Date().toLocaleDateString('en-CA');
 
-async function init() {
-    const { data: { session } } = await db.auth.getSession();
-    const { data: br } = await db.from('branches').select('id,name').eq('is_active', true);
-    if(br) $('lBranch').innerHTML = br.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-    if(session) start(session.user);
-}
+let me;
 
-$('loginBtn').onclick = async () => {
-    const id = $('uname').value.trim();
-    const { data, error } = await db.auth.signInWithPassword({
-        email: id.includes('@') ? id : id + '@demo.invalid',
-        password: $('pw').value
-    });
-    if(error) $('lErr').textContent = 'Invalid credentials.';
-    else start(data.user);
+const show = id => {
+    $('login').hidden = id !== 'login';
+    $('pick').hidden = id !== 'pick';
+    $('app').hidden = id !== 'app';
 };
 
-function start(user) {
-    $('login-sec').hidden = true;
-    $('app-sec').hidden = false;
+const tab = t => {
+    ['home','entry','jobentry','report','inventory'].forEach(id => {
+        const el = $(id);
+        if(el) el.hidden = (id !== (t==='H'?'home':t==='E'?'entry':t==='J'?'jobentry':t==='R'?'report':t==='V'?'inventory':''));
+    });
+    ['H','E','J','R','V'].forEach(x => { const b = $('tab'+x); if(b) b.classList.toggle('on', t===x); });
+    if(t === 'H') dataHome();
+    if(t === 'E') loadList();
+};
+
+// Auth
+$('loginBtn').onclick = async () => {
+    const er = $('loginErr'); er.textContent = '';
+    const id = $('uname').value.trim().toLowerCase(), pw = $('pw').value;
+    if(!id || !pw) return er.textContent = 'Enter ID and Password.';
+    const email = id.includes('@') ? id : id + '@demo.invalid';
+    const { data, error } = await db.auth.signInWithPassword({ email, password: pw });
+    if(error) return er.textContent = 'Authentication failed.';
+    start(data.user);
+};
+
+async function start(user) {
+    const { data: a } = await db.from('user_access').select('full_name,role,is_active').eq('user_id', user.id).maybeSingle();
+    if(!a || !a.is_active) return db.auth.signOut();
+    const br = (await db.from('branches').select('id,name').eq('is_active', true).order('id')).data || [];
+    me = { user_id: user.id, full_name: a.full_name, role: a.role, branches: br };
+
+    if(me.role === 'admin') {
+        me.branch_id = br[0]?.id;
+        openApp();
+    } else {
+        $('pickSel').innerHTML = br.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+        show('pick');
+    }
+}
+
+$('pickGo').onclick = () => {
+    me.branch_id = +$('pickSel').value;
+    openApp();
+};
+
+function openApp() {
+    $('whoDisplay').textContent = `Welcome, ${me.full_name}`;
+    $('branch').innerHTML = me.branches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+    $('branch').value = me.branch_id;
+    show('app');
     tab('H');
+    $('date').value = today();
+    loadSalesmen();
 }
 
-function tab(t) {
-    $('home-view').hidden = (t !== 'H');
-    $('entry-view').hidden = (t !== 'E');
-    // ... rest of tabs
+async function dataHome() {
+    const { data } = await db.from('sales').select('total_amount,adv_amount,bal_amount').eq('branch_id', me.branch_id).eq('entry_date', today());
+    const total = (data || []).reduce((s, r) => s + n(r.total_amount), 0);
+    const recv = (data || []).reduce((s, r) => s + n(r.adv_amount) + n(r.bal_amount), 0);
+    $('homeDash').innerHTML = `
+        <div class="dTile"><small>Today's Revenue</small><b>Rs ${fmt(total)}</b></div>
+        <div class="dTile"><small>Collected</small><b>Rs ${fmt(recv)}</b></div>
+        <div class="dTile"><small>Total Orders</small><b>${(data || []).length}</b></div>
+    `;
 }
 
-function logout() { db.auth.signOut(); location.reload(); }
+async function loadSalesmen() {
+    const { data } = await db.from('salesman_branches').select('salesmen(id,name)').eq('branch_id', $('branch').value).eq('is_active', true);
+    const rows = (data || []).map(r => r.salesmen).filter(Boolean);
+    $('sm').innerHTML = rows.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('') || '<option value="">(No salesmen)</option>';
+}
 
-init();
+async function loadList() {
+    const { data } = await db.from('sales').select('job_no,customer_name,total_amount,adv_amount,bal_amount').eq('branch_id', me.branch_id).eq('entry_date', $('date').value).order('id');
+    if(!data || !data.length) return $('list').innerHTML = '<p style="padding:15px; color:var(--mu)">No transactions recorded today.</p>';
+    $('list').innerHTML = `<table>
+        <tr><th>Job #</th><th>Customer</th><th>Total</th><th>Paid</th></tr>
+        ${data.map(r => `<tr><td>${esc(r.job_no)}</td><td>${esc(r.customer_name)}</td><td>${fmt(r.total_amount)}</td><td>${fmt(n(r.adv_amount)+n(r.bal_amount))}</td></tr>`).join('')}
+    </table>`;
+}
+
+$('save').onclick = async () => {
+    const payload = {
+        branch_id: +$('branch').value,
+        entry_date: $('date').value,
+        department: 'optics',
+        job_no: $('job').value.trim(),
+        salesman_id: +$('sm').value,
+        customer_name: $('cname').value.trim(),
+        customer_phone: $('cphone').value.trim(),
+        total_amount: n($('total').value),
+        adv_amount: n($('adv').value),
+        bal_amount: n($('bal').value),
+        cash: n($('cash').value),
+        card: n($('card').value)
+    };
+    if(!payload.job_no) return $('msg').textContent = 'Job # required.';
+    const { error } = await db.from('sales').insert(payload);
+    $('msg').className = error ? 'er' : 'ok';
+    $('msg').textContent = error ? error.message : 'Saved ✔';
+    if(!error) {
+        ['job','cname','cphone','total','adv','bal','cash','card'].forEach(id => $(id).value = '');
+        loadList();
+    }
+};
+
+function check() {
+    const r = n($('adv').value) + n($('bal').value);
+    const p = n($('cash').value) + n($('card').value);
+    $('chk').innerHTML = r === p ? '<span class="ok">Balanced</span>' : '<span class="er">Mismatch</span>';
+}
+['adv','bal','cash','card'].forEach(id => $(id).oninput = check);
+
+$('logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
+
+// Init
+(async () => {
+    const { data: { session } } = await db.auth.getSession();
+    const { data: br } = await db.from('branches').select('id,name').eq('is_active', true).order('id');
+    if(br) $('lBranch').innerHTML = br.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+    session ? start(session.user) : show('login');
+})();
 </script>
 </body>
 </html>
