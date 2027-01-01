@@ -596,13 +596,34 @@ async function dayMsg(pBranch,fromD,toD,label){
 }
 
 (async()=>{const{data:{session}}=await db.auth.getSession();session?start(session.user):show('login')})();
-$('loginBtn').onclick=async()=>{
-  const er=$('loginErr');er.textContent='';
-  const branch=+$('lBranch').value,id=$('uname').value.trim().toLowerCase().replace(/\s+/g,''),pw=$('pw').value;
-  if(!id||!pw)return er.textContent='Enter the login ID and password.';
-  const{data,error}=await db.auth.signInWithPassword({email:id.includes('@')?id:id+'@dwcard.invalid',password:pw});
-  if(error)return er.textContent='Login ID or password is wrong.';
-  LOGIN_BRANCH=branch;
+$('loginBtn').onclick = async () => {
+  console.log("Login button clicked");
+  const er = $('loginErr');
+  er.textContent = '';
+  
+  const branch = +$('lBranch').value;
+  const id = $('uname').value.trim().toLowerCase().replace(/\s+/g, '');
+  const pw = $('pw').value;
+  
+  console.log("Attempting login for:", id, "Branch:", branch);
+
+  if (!id || !pw) {
+    console.log("Missing ID or Password");
+    return er.textContent = 'Enter the login ID and password.';
+  }
+
+  const email = id.includes('@') ? id : id + '@demo.invalid';
+  console.log("Constructed Email:", email);
+
+  const { data, error } = await db.auth.signInWithPassword({ email: email, password: pw });
+  
+  if (error) {
+    console.error("Supabase Login Error:", error);
+    return er.textContent = 'Login ID or password is wrong.';
+  }
+  
+  console.log("Login successful, user:", data.user);
+  LOGIN_BRANCH = branch;
   start(data.user);
 };
 $('pw').onkeydown=$('uname').onkeydown=e=>{if(e.key==='Enter')$('loginBtn').click()};
