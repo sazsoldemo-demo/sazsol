@@ -85,103 +85,73 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 /* Dynamic Glass Theme: Red, Black, Blue */
 html { color-scheme: dark; }
 :root {
-  --bg: #0a0a0c;
-  --card: rgba(25, 25, 30, 0.7);
+  --bg: #121216;
+  --card: rgba(24, 24, 32, 0.85);
   --ink: #ffffff;
+  --mu: #9ca3af;
   --ac: #0077c5; /* Blue */
   --er: #d6303f; /* Red */
-  --bd: rgba(255, 255, 255, 0.1);
+  --bd: rgba(255, 255, 255, 0.15);
 }
 
 body {
-  background: radial-gradient(circle at top right, #1a1a2e, #0a0a0c) fixed !important;
+  background: #121216 !important;
   color: #fff !important;
   font: 14px/1.5 "Segoe UI", Roboto, sans-serif !important;
+  margin: 0;
 }
 
 .card {
   background: var(--card) !important;
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--bd) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  padding: 20px !important;
+  margin-bottom: 16px;
 }
 
-h1, h2 { color: #fff !important; margin-bottom: 16px !important; }
+h1, h2 { color: #fff !important; margin-top: 0; }
+label { color: var(--mu) !important; font-size: 12px; font-weight: 500; }
 
 input, select {
-  background: rgba(0, 0, 0, 0.3) !important;
+  background: rgba(0, 0, 0, 0.4) !important;
   border: 1px solid var(--bd) !important;
   color: #fff !important;
-  border-radius: 12px !important;
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+}
+
+input:focus, select:focus {
+  border-color: var(--ac) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(0, 119, 197, 0.3) !important;
 }
 
 button {
   background: linear-gradient(135deg, #0077c5, #005599) !important;
-  border-radius: 12px !important;
+  border-radius: 8px !important;
   color: #fff !important;
   border: 0 !important;
   font-weight: 600 !important;
-  transition: all 0.2s;
+  padding: 9px 16px !important;
+  cursor: pointer;
 }
 
-button:hover { filter: brightness(1.2); }
-button.g { background: rgba(255, 255, 255, 0.05) !important; border: 1px solid var(--bd) !important; }
+button:hover { filter: brightness(1.15); }
+button.g { background: rgba(255, 255, 255, 0.08) !important; border: 1px solid var(--bd) !important; }
 button.d { background: linear-gradient(135deg, #d6303f, #a0202d) !important; }
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <input id="esTerm" placeholder="Name or job number" style="flex:1;min-width:200px">
-        <button class="g" id="esRun">Search</button><button class="g" id="esClear" hidden>Clear</button><span id="esMsg"></span>
-      </div>
-      <div class="wrap" id="esOut" style="margin-top:12px"></div>
-    </div>
-    <div class="card"><h2>Entries for selected date</h2><div class="wrap" id="list"></div></div>
 
+/* Sidebar & Navigation */
+#app > .bar {
+  background: rgba(15, 15, 20, 0.95) !important;
+  border-right: 1px solid var(--bd) !important;
+}
 
-
-    
-
-    <div class="card" id="obCard" hidden><h2>Opening cash balance</h2>
-      <p style="color:var(--mu);font-size:13px;margin-top:0">Sets the starting point for this branch's Net Cash ledger. Only needs setting once (or reset if you want to start the ledger fresh from a new date).</p>
-      <div class="grid"><div><label>As of date</label><input id="obDate" type="date"></div><div><label>Amount on hand that date</label><input id="obAmount" type="number" step="any"></div></div><br>
-      <button id="obSave">Save opening balance</button> <span id="obMsg"></span>
-    </div>
-
-    <div class="card" id="expCard"><h2>Cash taken & expenses</h2>
-      <div class="grid"><div><label>Cash taken today</label><input id="ctAmount" type="number" step="any"></div></div><br>
-      <button id="ctSave">Save cash taken</button> <span id="ctMsg"></span> <span id="ctBal" style="margin-left:8px"></span><br><br>
-      <div class="grid"><div><label>Description</label><input id="expDesc"></div><div><label>Amount</label><input id="expAmt" type="number" step="any"></div></div><br>
-      <button id="expAdd">Add expense</button> <span id="expMsg"></span><br><br>
-      <div class="wrap" id="expList"></div>
-    </div>
-  </div>
-
-  <div id="jobentry" hidden>
-    <div class="card"><h2>Find a customer</h2>
-      <p style="color:var(--mu);font-size:13px;margin-top:0">Search every date by customer name or phone number. Phone numbers match however they were typed (with or without dashes or spaces). Only jobs entered with a customer name or phone in the Entry tab can be found.</p>
-      <div class="grid"><div><label>Name or phone</label><input id="jsTerm" placeholder="e.g. Ahmed  or  0321"></div></div><br>
-      <button class="g" id="jsRun">Search</button> <span id="jsMsg"></span>
-      <div class="wrap" id="jsOut" style="margin-top:12px"></div>
-      <div id="jsRx" style="margin-top:12px"></div>
-    </div>
-
-    <div class="card"><h2>Job Entry</h2>
-      <p style="color:var(--mu);font-size:13px;margin-top:0">Pick a branch and date, then a job entered in the Entry tab, and list everything sold on it, one line per item — a line can hold a frame/SG/C.Lens and an ophthalmic lens/SER. Use Add row for more lines. The item amounts must add up to the job total before it will save.</p>
-      <div class="grid"><div><label>Branch</label><select id="jeBranch"></select></div><div><label>Date</label><input id="jeDate" type="date"></div><div><label>Job number</label><select id="jeJob"></select></div></div>
-      <details id="jeRxBox" open style="margin-top:14px">
-        <summary style="cursor:pointer;font-size:16px;font-weight:600">Prescription Details <span style="font-weight:400;font-size:13px;color:var(--mu)">(optional — for eyewear/optical orders)</span></summary>
-        <div class="rxwrap" id="jeRxPanels" style="margin-top:10px"></div>
-      </details>
-      <div class="wrap" id="jeGrid" style="margin-top:14px"></div>
-      <div style="margin-top:10px"><button class="g" id="jeAddRow">Add row</button></div>
-      <p id="jeEditBar" hidden style="margin:8px 0 0"></p>
-      <p id="jeCopied" hidden style="margin:8px 0 0;font-size:13px;color:var(--mu)"></p>
-      <p id="jeStatus" style="margin:12px 0 4px"></p>
-      <p id="jeReason" style="color:var(--mu);font-size:13px;margin:0 0 10px"></p>
-      <div id="puBox" hidden class="grid" style="margin:8px 0"><div><label>Balance received now</label><input id="puRecv" type="number" step="any" min="0"></div><div><label>Cash</label><input id="puCash" type="number" step="any" min="0"></div><div><label>Card</label><input id="puCard" type="number" step="any" min="0"></div><div><label>Card machine #</label><input id="puMach" placeholder="e.g. 072"></div><div><label>E/P</label><input id="puEp" type="number" step="any" min="0"></div><div><label>A/C</label><input id="puAc" type="number" step="any" min="0"></div></div>
-      <button id="jeSave" disabled>Save job items</button> <span id="jeMsg"></span><br><br>
-      <div id="puFindBox" style="margin:10px 0"><label>Recall a job to receive its balance (type the job number)</label><div style="display:flex;gap:8px;align-items:center"><input id="puFind" placeholder="e.g. 33818" style="max-width:220px"><button class="g" id="puFindBtn">Find job</button><span id="puFindMsg" class="er"></span></div></div>
-      <div id="jePick"></div>
-      <div class="wrap" id="jeList"></div>
+table { width: 100%; border-collapse: collapse; }
+th { background: rgba(0, 119, 197, 0.2) !important; color: #fff !important; padding: 8px; border: 1px solid var(--bd); text-align: left; }
+td { padding: 8px; border: 1px solid var(--bd); }
+tr:hover td { background: rgba(255, 255, 255, 0.03); }
       <div id="jeRxView" style="margin-top:12px"></div>
     </div>
   </div>
