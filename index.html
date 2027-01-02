@@ -85,7 +85,7 @@ th:first-child,td:first-child{text-align:left}tr.t td{font-weight:700}.wrap{over
 /* ---- Red/Black/Blue Glass theme ---- */
 html{color-scheme:dark}
 :root{--bg:#050810;--card:rgba(20,28,45,0.55);--tx:#e8eaed;--mu:#8a95a5;--bd:rgba(255,255,255,0.08);--ac:#3b82f6;--ac-red:#ef4444;--ok:#22c55e;--er:#ef4444;--glass:rgba(255,255,255,0.04);--glass-border:rgba(255,255,255,0.1)}
-body{background:var(--bg)!important;color:var(--tx)!important;background-image:radial-gradient(circle at 15% 20%, rgba(59,130,246,0.12) 0%, transparent 45%),radial-gradient(circle at 85% 80%, rgba(239,68,68,0.10) 0%, transparent 45%)!important;background-attachment:fixed!important}
+body{background:var(--bg)!important;color:var(--tx)!important;background-image:none!important}
 .card{background:var(--card)!important;border:1px solid var(--glass-border)!important;border-radius:14px!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;box-shadow:0 8px 32px rgba(0,0,0,0.45)!important;padding:18px!important}
 h2{color:var(--ac)!important}
 label{color:var(--mu)!important}
@@ -332,15 +332,8 @@ button.d {
   text-shadow: 0 0 12px rgba(59, 130, 246, 0.8), 0 0 25px rgba(239, 68, 68, 0.8) !important;
 }
 
-/* Sharp Red & Blue Glowing Background Watermarks */
-body::before {
-  color: rgba(239, 68, 68, 0.12) !important;
-  text-shadow: 0 0 50px rgba(239, 68, 68, 0.8), 0 0 120px rgba(59, 130, 246, 0.5) !important;
-}
-body::after {
-  color: rgba(59, 130, 246, 0.12) !important;
-  text-shadow: 0 0 45px rgba(59, 130, 246, 0.8), 0 0 110px rgba(239, 68, 68, 0.5) !important;
-}
+/* Clean solid background - no gradients, no watermarks */
+body::before, body::after { display: none !important; }
 </style></head><body><main>
 
 <section id="login" class="card" hidden>
