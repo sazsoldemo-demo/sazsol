@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Branch Sales Entry</title>
+<title>OPTECH</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
@@ -124,6 +124,44 @@ button.on{outline:none!important;background:var(--ac-red)!important;border-color
 #menuList .mgGroup,#menuList .mgSub{visibility:visible!important;opacity:1!important}
 #brandBottom{color:var(--mu)!important;border-top:1px solid var(--bd)!important;background:transparent!important;padding:12px!important;font-size:12px!important}
 #content{padding:22px 26px!important}
+
+/* Sidebar Glow & scroll */
+#app > .bar { 
+    display: flex !important; 
+    overflow-y: auto !important; 
+    position: sticky !important; 
+    top: 0; 
+    height: 100vh;
+}
+
+
+.bname { 
+    color: #fff !important;
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.8), 0 0 20px rgba(59, 130, 246, 0.5) !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.1em !important;
+}
+#brandBottom {
+    color: #fff !important;
+    text-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+    font-weight: 700 !important;
+    padding: 15px !important;
+    text-align: center;
+}
+#menuList button {
+    transition: all 0.2s ease;
+}
+#menuList button:hover {
+    background: rgba(59, 130, 246, 0.2) !important;
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.3) !important;
+    transform: translateX(5px);
+}
+#menuList button.on {
+    background: linear-gradient(90deg, var(--ac), transparent) !important;
+    border-left: 4px solid #fff !important;
+    text-shadow: 0 0 5px #fff;
+}
+
 /* home */
 .hCard{background:var(--card)!important;color:var(--tx)!important;border:1px solid var(--bd)!important;border-left:4px solid var(--ac)!important;border-radius:10px!important;box-shadow:none!important;padding:16px 20px!important}
 .hCard small{font-size:12px!important;color:var(--mu)!important;opacity:1!important;text-transform:uppercase;letter-spacing:.03em}
@@ -152,10 +190,71 @@ button.on{outline:none!important;background:var(--ac-red)!important;border-color
 @media(max-width:600px){#dock{position:static}#dock button{flex-basis:30%}}
 @media(prefers-reduced-motion:reduce){#dock button,.dTile{transition:none}}
 @media print{#dock{display:none!important}body,.card,th,tr:hover td{background:#fff!important;color:#000!important}}
+
+/* ===== OPTECH final: sidebar dock + glowing brand ===== */
+#app{display:flex!important;align-items:flex-start;min-height:100vh}
+#app>.bar{display:flex!important;flex:0 0 248px!important;position:sticky!important;top:0!important;height:100vh!important;
+  flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;margin:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--bd)!important;
+  background:rgba(8,12,22,0.82)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  scrollbar-width:thin;scrollbar-color:rgba(59,130,246,.5) transparent}
+#app>.bar::-webkit-scrollbar{width:7px}
+#app>.bar::-webkit-scrollbar-thumb{background:rgba(59,130,246,.45);border-radius:7px}
+#content{flex:1!important;min-width:0!important;padding:22px 26px!important;position:relative;z-index:1}
+#brandTop{flex:0 0 auto;padding:20px 16px 14px!important;border-bottom:1px solid var(--bd)!important;background:transparent!important;align-items:flex-start!important}
+#brandTop .bname{font:900 26px/1 system-ui,sans-serif!important;letter-spacing:.16em!important;color:#fff!important;
+  text-shadow:0 0 10px rgba(59,130,246,.95),0 0 28px rgba(59,130,246,.6),0 0 46px rgba(59,130,246,.35)!important}
+#brandTop img{max-height:60px!important;background:none!important;padding:0!important;border-radius:0!important}
+#app>.bar h1{flex:0 0 auto;color:var(--mu)!important;font-size:13px!important;font-weight:500!important;padding:12px 16px 2px!important;margin:0!important}
+#dock{flex:1 1 auto;position:static!important;display:flex!important;flex-direction:column!important;gap:3px!important;
+  padding:10px!important;margin:0!important;background:transparent!important;backdrop-filter:none!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;z-index:auto!important}
+#dock>button{flex:0 0 auto!important;width:100%!important;min-width:0!important;text-align:left!important;justify-content:flex-start!important;
+  margin:0!important;padding:10px 12px!important;border-radius:8px!important;font:600 14px system-ui,sans-serif!important;
+  color:var(--tx)!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;
+  transform:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dock>button:hover{background:rgba(59,130,246,.16)!important;border-color:rgba(59,130,246,.35)!important;transform:none!important;
+  box-shadow:0 0 14px rgba(59,130,246,.25)!important}
+#dock>button.on{background:linear-gradient(90deg,rgba(239,68,68,.32),rgba(239,68,68,.06))!important;color:#fff!important;
+  border-color:rgba(239,68,68,.55)!important;box-shadow:inset 3px 0 0 var(--ac-red),0 0 16px rgba(239,68,68,.3)!important}
+#dock .mgGroup{display:flex!important;flex-direction:column!important;gap:3px!important;width:100%!important}
+#dock .mgHead{width:100%!important;text-align:left!important;padding:11px 12px 5px!important;border-radius:6px!important;
+  font:700 11px system-ui,sans-serif!important;letter-spacing:.1em!important;text-transform:uppercase!important;
+  color:var(--mu)!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
+#dock .mgHead:hover{color:#93c5fd!important;background:rgba(255,255,255,.04)!important}
+#dock .mgSub{display:none;flex-direction:column;gap:3px;padding-left:8px}
+#dock .mgSub.open{display:flex}
+#dock .mgItem{padding:9px 12px!important;font-size:13.5px!important;border-radius:8px!important;opacity:.95}
+#dock #logout{color:var(--er)!important;border-color:rgba(239,68,68,.35)!important;margin-top:6px!important}
+#dock #logout:hover{background:rgba(239,68,68,.18)!important}
+#brandBottom{flex:0 0 auto;margin-top:0!important;padding:14px 12px!important;border-top:1px solid var(--bd)!important;
+  background:transparent!important;text-align:center;font:700 12px system-ui,sans-serif!important;letter-spacing:.06em!important;
+  color:#fff!important;text-shadow:0 0 8px rgba(239,68,68,.95),0 0 20px rgba(239,68,68,.6),0 0 34px rgba(239,68,68,.35)!important}
+.menuBtn{display:none!important}
+@media (max-width:820px){
+  #app{display:block!important}
+  #app>.bar{position:fixed!important;left:0;top:0;bottom:0;height:auto!important;width:264px!important;transform:translateX(-105%);transition:transform .2s;z-index:70}
+  body.menu-open #app>.bar{transform:none}
+  #content{padding-top:56px!important}
+  .menuBtn{display:block!important;position:fixed;top:8px;left:8px;z-index:80}
+}
+
+/* Glowing brand watermark in the background */
+body::before{content:"OPTECH";position:fixed;top:12%;left:50%;transform:translateX(-50%);
+  font:900 clamp(90px,20vw,260px)/1 system-ui,sans-serif;letter-spacing:.1em;color:rgba(59,130,246,.07);
+  text-shadow:0 0 40px rgba(59,130,246,.55),0 0 100px rgba(59,130,246,.35),0 0 180px rgba(59,130,246,.2);
+  pointer-events:none;z-index:0;white-space:nowrap;animation:glowPulse 6s ease-in-out infinite}
+body::after{content:"S'A'Z TECH";position:fixed;bottom:6%;left:50%;transform:translateX(-50%);
+  font:900 clamp(46px,10vw,130px)/1 system-ui,sans-serif;letter-spacing:.12em;color:rgba(239,68,68,.07);
+  text-shadow:0 0 30px rgba(239,68,68,.55),0 0 80px rgba(239,68,68,.35),0 0 150px rgba(239,68,68,.2);
+  pointer-events:none;z-index:0;white-space:nowrap;animation:glowPulse 6s ease-in-out infinite reverse}
+@keyframes glowPulse{0%,100%{opacity:.85}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+@media print{body::before,body::after{display:none!important}}
 </style></head><body><main>
 
 <section id="login" class="card" hidden>
-  <h1>Branch Sales</h1>
+  <h1>OPTECH</h1>
   <label for="lBranch">Branch</label><select id="lBranch"></select>
   <label for="uname">Login ID</label><input id="uname" autocapitalize="off" autocorrect="off" autocomplete="username" placeholder="e.g. demo">
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
@@ -546,7 +645,7 @@ function waNum(p){p=(p||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice
   if(p.startsWith('0'))p='92'+p.slice(1);else if(p.length===10)p='92'+p;return p}
 function waLink(phone,text){return `https://wa.me/${waNum(phone)}?text=${encodeURIComponent(text)}`}
 function waMessages(cname,dept,job,bname){
-  const who=cname||'Customer', brand='D.WATSON'; // fixed brand name on all messages
+  const who=cname||'Customer', brand='OPTECH'; // fixed brand name on all messages
   return{
     greet:`Hello ${who}, thank you for choosing ${brand}!`,
     ready:`Hello ${who}, good news! Your order (${job}) at ${brand} is ready for pickup. Please visit us at your convenience.`,
@@ -613,7 +712,7 @@ async function loadMsgOrders(){
 }
 async function mSendRow(i,k){
   const r=mRows[i];if(!r||!r.customer_phone)return;
-  const m=waMessages(r.customer_name,r.department,r.job_no,'D.WATSON');
+  const m=waMessages(r.customer_name,r.department,r.job_no,'OPTECH');
   window.open(waLink(r.customer_phone,m[k]),'_blank');
   const{error}=await db.from('message_log').upsert({sale_id:r.id,kind:k,sent_at:new Date().toISOString()},{onConflict:'sale_id,kind'});
   $('mMsg').className=error?'er':'ok';
@@ -2098,7 +2197,7 @@ window.ivExport=(id,kind)=>{
   const head=['SR #','Code','Description','Qty','Job Number'],rows=rowsOf(t.status==='received'?'received':'sent');
   const total=rows.reduce((a,r)=>a+r[3],0),changed=ivChanged(t),no=ivNo(id);
   const info=[['Transfer #',no],['Transfer From',ivName(t.from_branch)],['Transfer To',ivName(t.to_branch)],['Date',t.transfer_date],['Status',ivStatus(t)]];
-  if(kind==='print')return ivPrint(no,`<h1>D.WATSON</h1><h2>${t.status==='received'?'Stock Transfer (Received)':'Stock Transfer'}${t.status==='cancelled'?' — CANCELLED':''}</h2>`+
+  if(kind==='print')return ivPrint(no,`<h1>OPTECH</h1><h2>${t.status==='received'?'Stock Transfer (Received)':'Stock Transfer'}${t.status==='cancelled'?' — CANCELLED':''}</h2>`+
     info.map(([k,v])=>`<div><b>${k}:</b> ${esc(v)}</div>`).join('')+ivTable(head,[...rows,['','','TOTAL',total,'']])+
     (changed?'<h2 style="margin-top:20px">As originally sent</h2>'+ivTable(head,rowsOf('sent')):'')+
     '<div class="sig"><span>Sent by</span><span>Carried by</span><span>Received by</span></div>');
@@ -2110,7 +2209,7 @@ $('ivStockCsv').onclick=()=>csv('stock',ivStockData());
 $('ivStockXls').onclick=()=>{const d=ivStockData();if(!d.length)return alert('Nothing to export.');
   const h=Object.keys(d[0]);ivXlsx('stock_'+today(),[h,...d.map(r=>h.map(k=>r[k]))])};
 $('ivStockPrint').onclick=()=>{const d=ivStockData();if(!d.length)return alert('Nothing to print.');
-  ivPrint('Stock '+today(),`<h1>D.WATSON</h1><h2>${esc($('ivStockTitle').textContent)} — ${today()}</h2>`+ivTable(Object.keys(d[0]),d.map(Object.values)))};
+  ivPrint('Stock '+today(),`<h1>OPTECH</h1><h2>${esc($('ivStockTitle').textContent)} — ${today()}</h2>`+ivTable(Object.keys(d[0]),d.map(Object.values)))};
 
 $('tabV').onclick=()=>{tab('V');if(['S','O','I'].every(x=>!$('ivNav'+x).classList.contains('on')))ivSub('S')};
 ['S','O','I'].forEach(x=>$('ivNav'+x).onclick=()=>ivSub(x));
@@ -2848,7 +2947,7 @@ $('brAdd').onclick=async()=>{
 
 function homeBuild(wrapId, items){
   const wrap=document.getElementById(wrapId);
-  wrap.innerHTML='<div class="hcenter">SAZSOL</div>';
+  wrap.innerHTML='<div class="hcenter">OPTECH</div>';
   const vis=items.filter(i=>i.vis());
   const n=Math.max(vis.length,1);
   vis.forEach((it,k)=>{
@@ -2884,7 +2983,7 @@ $('tabH').onclick=()=>tab('H');
 function decorateMenu(){
   const bar=document.querySelector('#app>.bar');
   if(!bar||bar.dataset.dec)return;bar.dataset.dec=1;
-  const top=document.createElement('div');top.id='brandTop';top.innerHTML='<span class="bname">SAZSOL</span>';
+  const top=document.createElement('div');top.id='brandTop';top.innerHTML='<span class="bname">OPTECH</span>';
   bar.insertBefore(top,bar.firstChild);
   const navDiv=[...bar.children].find(d=>d.tagName==='DIV'&&d.querySelector('button'));
   const list=document.createElement('div');list.id='menuList';
@@ -2893,14 +2992,14 @@ function decorateMenu(){
   const pb=[...list.querySelectorAll('button')].find(b=>b.textContent.trim()==='Press');
   const lo=list.querySelector('#logout');
   if(pb&&lo)list.insertBefore(pb,lo);
-  const bot=document.createElement('div');bot.id='brandBottom';bot.textContent="Product by Sa'z Tech";
+  const bot=document.createElement('div');bot.id='brandBottom';bot.textContent="Platform by S'A'Z Tech";
   bar.appendChild(bot);
   loadBrandLogo();
 }
 async function loadBrandLogo(){
   const{data}=await db.from('settings').select('value').eq('key','brand_logo').maybeSingle();
   const top=document.getElementById('brandTop');
-  if(top)top.innerHTML=data&&data.value?`<img src="${data.value}" alt="Logo">`:'<span class="bname">SAZSOL</span>';
+  if(top)top.innerHTML=data&&data.value?`<img src="${data.value}" alt="Logo">`:'<span class="bname">OPTECH</span>';
 }
 dataHome=async function(){
   const w=$('homeWrap');
@@ -2912,7 +3011,7 @@ dataHome=async function(){
     `<div class="hCard" style="--c:#7c3aed"><small>Entries today</small><b>${count}</b></div></div>`;
   const{data:l}=await db.from('settings').select('value').eq('key','brand_logo').maybeSingle();
   const hl=document.getElementById('homeLogo');
-  if(hl)hl.innerHTML=l&&l.value?`<img src="${l.value}" alt="Logo" style="max-width:260px;max-height:150px;object-fit:contain">`:'<div class="bname big">SAZSOL</div>';
+  if(hl)hl.innerHTML=l&&l.value?`<img src="${l.value}" alt="Logo" style="max-width:260px;max-height:150px;object-fit:contain">`:'<div class="bname big">OPTECH</div>';
 };
 $('logoSave').onclick=()=>{
   const f=$('logoFile').files[0],m=$('logoMsg');m.className='er';m.textContent='';
@@ -2972,18 +3071,15 @@ openApp=async function(){await _openAppBase.apply(this,arguments);refreshMenuGro
 buildMenuGroups();
 refreshMenuGroups();
 
-// ---- Floating tiles: the menu buttons move from the sidebar into a dock ----
+// ---- Side menu dock: grouped buttons live in a scrollable sidebar panel ----
 (function(){
-  const content=$('content'),top=document.createElement('div'),dock=document.createElement('nav');
-  top.id='top';dock.id='dock';dock.className='noprint';
-  const brand=$('brandTop');if(brand)top.appendChild(brand);
-  top.appendChild($('who'));
-  $('tabH').textContent='Dashboard';
-  ['tabH','tabE','tabJ','tabR','tabV','tabS','tabT','tabC','tabA','tabW','tabM','tabI'].forEach(id=>dock.appendChild($(id)));
-  const press=[...document.querySelectorAll('#app>.bar button')].find(b=>b.textContent.trim()==='Press');
-  if(press)dock.appendChild(press);
-  dock.appendChild($('logout'));
-  content.prepend(top,dock);
+  const bar=document.querySelector('#app>.bar');
+  const dock=document.createElement('nav');dock.id='dock';dock.className='noprint';
+  const list=$('menuList');
+  bar.appendChild(dock);
+  if(list){while(list.firstChild)dock.appendChild(list.firstChild);list.remove();}
+  const lo=$('logout');if(lo)dock.appendChild(lo);
+  const who=$('who');if(who)bar.insertBefore(who,bar.querySelector('#brandTop')?.nextSibling||dock);
 })();
 
 // ---- Dashboard ----
