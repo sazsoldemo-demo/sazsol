@@ -191,66 +191,93 @@ button.on{outline:none!important;background:var(--ac-red)!important;border-color
 @media(prefers-reduced-motion:reduce){#dock button,.dTile{transition:none}}
 @media print{#dock{display:none!important}body,.card,th,tr:hover td{background:#fff!important;color:#000!important}}
 
-/* ===== OPTECH final: sidebar dock + glowing brand ===== */
-#app{display:flex!important;align-items:flex-start;min-height:100vh}
-#app>.bar{display:flex!important;flex:0 0 248px!important;position:sticky!important;top:0!important;height:100vh!important;
-  flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;margin:0!important;
-  overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--bd)!important;
-  background:rgba(8,12,22,0.82)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
-  scrollbar-width:thin;scrollbar-color:rgba(59,130,246,.5) transparent}
-#app>.bar::-webkit-scrollbar{width:7px}
-#app>.bar::-webkit-scrollbar-thumb{background:rgba(59,130,246,.45);border-radius:7px}
-#content{flex:1!important;min-width:0!important;padding:22px 26px!important;position:relative;z-index:1}
-#brandTop{flex:0 0 auto;padding:20px 16px 14px!important;border-bottom:1px solid var(--bd)!important;background:transparent!important;align-items:flex-start!important}
-#brandTop .bname{font:900 26px/1 system-ui,sans-serif!important;letter-spacing:.16em!important;color:#fff!important;
-  text-shadow:0 0 10px rgba(59,130,246,.95),0 0 28px rgba(59,130,246,.6),0 0 46px rgba(59,130,246,.35)!important}
-#brandTop img{max-height:60px!important;background:none!important;padding:0!important;border-radius:0!important}
-#app>.bar h1{flex:0 0 auto;color:var(--mu)!important;font-size:13px!important;font-weight:500!important;padding:12px 16px 2px!important;margin:0!important}
-#dock{flex:1 1 auto;position:static!important;display:flex!important;flex-direction:column!important;gap:3px!important;
-  padding:10px!important;margin:0!important;background:transparent!important;backdrop-filter:none!important;
-  border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;z-index:auto!important}
-#dock>button{flex:0 0 auto!important;width:100%!important;min-width:0!important;text-align:left!important;justify-content:flex-start!important;
-  margin:0!important;padding:10px 12px!important;border-radius:8px!important;font:600 14px system-ui,sans-serif!important;
-  color:var(--tx)!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;
-  transform:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dock>button:hover{background:rgba(59,130,246,.16)!important;border-color:rgba(59,130,246,.35)!important;transform:none!important;
-  box-shadow:0 0 14px rgba(59,130,246,.25)!important}
-#dock>button.on{background:linear-gradient(90deg,rgba(239,68,68,.32),rgba(239,68,68,.06))!important;color:#fff!important;
-  border-color:rgba(239,68,68,.55)!important;box-shadow:inset 3px 0 0 var(--ac-red),0 0 16px rgba(239,68,68,.3)!important}
-#dock .mgGroup{display:flex!important;flex-direction:column!important;gap:3px!important;width:100%!important}
-#dock .mgHead{width:100%!important;text-align:left!important;padding:11px 12px 5px!important;border-radius:6px!important;
-  font:700 11px system-ui,sans-serif!important;letter-spacing:.1em!important;text-transform:uppercase!important;
-  color:var(--mu)!important;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
-#dock .mgHead:hover{color:#93c5fd!important;background:rgba(255,255,255,.04)!important}
-#dock .mgSub{display:none;flex-direction:column;gap:3px;padding-left:8px}
-#dock .mgSub.open{display:flex}
-#dock .mgItem{padding:9px 12px!important;font-size:13.5px!important;border-radius:8px!important;opacity:.95}
-#dock #logout{color:var(--er)!important;border-color:rgba(239,68,68,.35)!important;margin-top:6px!important}
-#dock #logout:hover{background:rgba(239,68,68,.18)!important}
-#brandBottom{flex:0 0 auto;margin-top:0!important;padding:14px 12px!important;border-top:1px solid var(--bd)!important;
-  background:transparent!important;text-align:center;font:700 12px system-ui,sans-serif!important;letter-spacing:.06em!important;
-  color:#fff!important;text-shadow:0 0 8px rgba(239,68,68,.95),0 0 20px rgba(239,68,68,.6),0 0 34px rgba(239,68,68,.35)!important}
-.menuBtn{display:none!important}
-@media (max-width:820px){
-  #app{display:block!important}
-  #app>.bar{position:fixed!important;left:0;top:0;bottom:0;height:auto!important;width:264px!important;transform:translateX(-105%);transition:transform .2s;z-index:70}
-  body.menu-open #app>.bar{transform:none}
-  #content{padding-top:56px!important}
-  .menuBtn{display:block!important;position:fixed;top:8px;left:8px;z-index:80}
+
+/* ===== OPTECH refined: brighter dark theme, compact tiles, enhanced readability ===== */
+:root {
+  --bg: #0b1120 !important;
+  --card: rgba(30, 41, 59, 0.75) !important;
+  --tx: #f1f5f9 !important;
+  --mu: #94a3b8 !important;
+  --bd: rgba(255, 255, 255, 0.12) !important;
+  --ac: #3b82f6 !important;
+  --ac-red: #ef4444 !important;
 }
 
-/* Glowing brand watermark in the background */
-body::before{content:"OPTECH";position:fixed;top:12%;left:50%;transform:translateX(-50%);
-  font:900 clamp(90px,20vw,260px)/1 system-ui,sans-serif;letter-spacing:.1em;color:rgba(59,130,246,.07);
-  text-shadow:0 0 40px rgba(59,130,246,.55),0 0 100px rgba(59,130,246,.35),0 0 180px rgba(59,130,246,.2);
-  pointer-events:none;z-index:0;white-space:nowrap;animation:glowPulse 6s ease-in-out infinite}
-body::after{content:"S'A'Z TECH";position:fixed;bottom:6%;left:50%;transform:translateX(-50%);
-  font:900 clamp(46px,10vw,130px)/1 system-ui,sans-serif;letter-spacing:.12em;color:rgba(239,68,68,.07);
-  text-shadow:0 0 30px rgba(239,68,68,.55),0 0 80px rgba(239,68,68,.35),0 0 150px rgba(239,68,68,.2);
-  pointer-events:none;z-index:0;white-space:nowrap;animation:glowPulse 6s ease-in-out infinite reverse}
-@keyframes glowPulse{0%,100%{opacity:.85}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
-@media print{body::before,body::after{display:none!important}}
+body {
+  background: var(--bg) !important;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(239, 68, 68, 0.12) 0%, transparent 45%) !important;
+}
+
+.card {
+  background: var(--card) !important;
+  border: 1px solid var(--bd) !important;
+  border-radius: 12px !important;
+  padding: 14px 18px !important;
+  margin-bottom: 16px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+input, select {
+  background: rgba(15, 23, 42, 0.7) !important;
+  border: 1px solid var(--bd) !important;
+  padding: 8px 10px !important;
+  border-radius: 6px !important;
+  color: var(--tx) !important;
+}
+
+/* Compact dashboard tiles */
+.dTiles { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important; 
+  gap: 10px !important; 
+  margin-bottom: 12px !important; 
+}
+.dTile { 
+  background: rgba(15, 23, 42, 0.65) !important; 
+  border: 1px solid var(--bd) !important; 
+  border-radius: 10px !important; 
+  padding: 12px 14px !important; 
+}
+.dTile small { 
+  font-size: 10px !important; 
+  letter-spacing: 0.06em !important; 
+  color: var(--mu) !important; 
+}
+.dTile b { 
+  font-size: 24px !important; 
+  margin-top: 4px !important; 
+}
+
+/* Sidebar & Dock styling */
+#app>.bar { 
+  background: rgba(11, 17, 32, 0.92) !important; 
+  border-right: 1px solid var(--bd) !important; 
+}
+#dock>button {
+  padding: 8px 10px !important;
+  font-size: 13px !important;
+}
+#dock .mgHead {
+  padding: 8px 10px 4px !important;
+  font-size: 10.5px !important;
+}
+#dock .mgItem {
+  padding: 7px 10px !important;
+  font-size: 13px !important;
+}
+
+/* Glowing watermark adjustments (lighter opacity so content is crisp) */
+body::before {
+  color: rgba(59, 130, 246, 0.045) !important;
+  text-shadow: 0 0 30px rgba(59, 130, 246, 0.35), 0 0 80px rgba(59, 130, 246, 0.2) !important;
+}
+body::after {
+  color: rgba(239, 68, 68, 0.045) !important;
+  text-shadow: 0 0 25px rgba(239, 68, 68, 0.35), 0 0 70px rgba(239, 68, 68, 0.2) !important;
+}
 </style></head><body><main>
 
 <section id="login" class="card" hidden>
